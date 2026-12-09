@@ -1,193 +1,53 @@
-<div align="center">
+# ALDANICELLULER · Medan Store
 
-# 🏠 Agent Properties
-### *Platform PropTech & Legal Agent Berbasis AI*
+Website katalog HP second dengan slogan **“Smartphone Murah, Belanja Lebih Mudah.”** Pengunjung memilih rentang harga dan memesan lewat WhatsApp toko.
 
-[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
-[![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+## Struktur proyek
 
-> Aplikasi web untuk membantu proses **pencarian properti**, **analisis legalitas**, dan **konsultasi agen** secara cerdas — didukung backend aman dengan autentikasi JWT dan database PostgreSQL.
-
-### 🌐 [Lihat Frontend →](https://agent-properties.vercel.app/) &nbsp;|&nbsp; 🔧 [Backend API →](https://backendproperties-agent.vercel.app/)
-
-</div>
-
----
-
-## ✨ Fitur Utama
-
-| Fitur | Deskripsi |
-|-------|-----------|
-| **Pencarian Properti** | Temukan properti berdasarkan lokasi, harga, dan tipe |
-| **Legal Agent** | Analisis dokumen dan legalitas properti secara otomatis |
-| **Autentikasi JWT** | Sistem login aman dengan JSON Web Token |
-| **Rate Limiting** | Perlindungan API dari penyalahgunaan |
-| **Manajemen Pengguna** | Register, login, dan profil pengguna |
-
----
-
-## 🏗️ Arsitektur Sistem
-
-```
-┌─────────────────────────────────────────────────────┐
-│              FRONTEND (React + Vite)                │
-│                                                     │
-│  Pages              Components        Config        │
-│  ├── Home           ├── PropertyCard  ├── vite      │
-│  ├── Search         ├── AgentPanel   └── vercel.json│
-│  ├── Detail         ├── AuthForm                    │
-│  └── Dashboard      └── LegalViewer                 │
-│                                                     │
-│         React 19 + Babel React Compiler             │
-└──────────────────────┬──────────────────────────────┘
-                       │ REST API
-┌──────────────────────▼──────────────────────────────┐
-│              BACKEND (Node.js + Express)            │
-│                                                     │
-│  Routes: /api/*                                     │
-│  ├── auth         → Register / Login (JWT)          │
-│  ├── properties   → CRUD Properti                   │
-│  ├── agents       → Manajemen Agen                  │
-│  └── legal        → Analisis Legal                  │
-│                                                     │
-│  Security: Helmet · CORS · Rate Limit · bcryptjs    │
-└──────────────────────┬──────────────────────────────┘
-                       │ SQL
-┌──────────────────────▼──────────────────────────────┐
-│                  PostgreSQL Database                │
-│          Properti · Users · Transaksi · Dokumen     │
-└─────────────────────────────────────────────────────┘
+```text
+frontend/                 React + Vite: storefront dan panel admin
+  src/config/store.js      Nama toko, slogan, dan kontak utama
+  src/Storefront.css       Gaya biru minimalis dengan aksen geometris ringan
+backend/                  Express API, PostgreSQL, autentikasi admin
+Backend_Security/          Layanan qX security gate mandiri
+referensi/                 Acuan gaya dan preview desain
 ```
 
----
+Backend katalog dan layanan qX berjalan sebagai dua proses, dengan integrasi pemesanan yang tersambung. Setiap klik **Pesan Sekarang** menjalankan CAPTCHA qX; backend toko memverifikasi paspor, membaca ulang harga dari database, lalu mengirim pembeli ke WhatsApp. Jika qX belum dikonfigurasi, pemesanan ditolak. Site key bersifat publik; jangan pernah taruh admin key, kode pengguna, atau kunci privat di browser.
 
-## 🔐 Keamanan
+## Menjalankan lokal
 
-Sistem ini menerapkan beberapa lapisan keamanan:
-
-| Mekanisme | Library | Fungsi |
-|-----------|---------|--------|
-| Autentikasi | `jsonwebtoken` | Token berbasis JWT |
-| Enkripsi Password | `bcryptjs` | Hash password aman |
-| Header Security | `helmet` | Proteksi HTTP headers |
-| Rate Limiting | `express-rate-limit` | Cegah brute force & abuse |
-| CORS | `cors` | Kontrol akses cross-origin |
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Teknologi |
-|-------|-----------|
-| Frontend | React 19, Vite 8, Babel React Compiler |
-| Routing | React Router DOM |
-| Backend | Node.js, Express 4 |
-| Database | PostgreSQL (`pg`) |
-| Auth | JWT + bcryptjs |
-| Security | Helmet, CORS, express-rate-limit |
-| Deploy Frontend | Vercel (`https://agent-properties.vercel.app/`) |
-| Deploy Backend | Node.js server dalam bentuk Vercel (`https://backendproperties-agent.vercel.app/`) |
-
----
-
-## 🚀 Cara Menjalankan Lokal
-
-### Frontend
+Contoh konfigurasi berada di `backend/.env.example`, `frontend/.env.example`, dan `Backend_Security/.env.example`. Buat file `.env` lokal terpisah untuk tiap layanan dan isi nilai asli sendiri; file `.env` diabaikan Git. Jangan mengganti contoh dengan kredensial atau mengunggah file `.env`.
 
 ```bash
-cd frontend
-npm install
-npm run dev
-# → http://localhost:5173
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+cp Backend_Security/.env.example Backend_Security/.env
 ```
 
-### Backend
+Untuk Supabase, ambil PostgreSQL connection string dari Dashboard → Connect → Transaction pooler untuk backend Vercel. Simpan string itu sebagai `DATABASE_URL`; jangan gunakan anon key atau service-role key sebagai pengganti URL database. Untuk development, isi URL database yang dapat dijangkau dari komputer lokal.
+
+Backend memerlukan PostgreSQL dan file `backend/.env` dengan `DATABASE_URL`, `JWT_SECRET`, dan `FRONTEND_URL`. `ADMIN_USERNAME` serta `ADMIN_PASSWORD` minimal 12 karakter dan hanya dipakai ketika database belum memiliki akun admin.
+
+Panel `/admin` memiliki dua peran terpisah: `system_admin` untuk pengelolaan sistem dan produk, serta `marketing` untuk dashboard penjualan dan moderasi ulasan. Isi `FOUNDER_USERNAME` dan `FOUNDER_PASSWORD` di `backend/.env` untuk membuat akun pemasaran Bang Manik saat migrasi. Jangan menaruh kredensial nyata di `.env.example` atau mengunggah file `.env` ke Git.
 
 ```bash
 cd backend
-cp .env.example .env    # isi DATABASE_URL, JWT_SECRET, PORT
 npm install
-npm run migrate         # jalankan migrasi database
+npm run migrate
 npm run dev
-# → http://localhost:3000
 ```
 
-> Vite akan otomatis proxy `/api` → backend Express
+API memakai jalur satu domain `/api`; server Vite meneruskannya ke `localhost:5000`. Produksi perlu reverse proxy yang meneruskan `/api` ke backend toko dan `/api/gate` serta `/sdk` ke qX. Untuk upload gambar lewat panel admin, isi juga `VITE_CLOUDINARY_CLOUD_NAME` dan `VITE_CLOUDINARY_UPLOAD_PRESET`.
 
----
+Untuk mengaktifkan pemesanan dan ulasan, jalankan qX di host layanan yang mendukung API Node dan core Rust, lalu provision tenant dengan `botChallenge:true`, `alwaysChallenge:true`, dan `require2fa:true`. Setiap pembeli harus memiliki identitas qX yang diprovisikan melalui endpoint admin loopback; qX menandatangani subjek identitas pada paspor. Backend mewajibkan bukti `2fa_verified` dan mengikat ulasan ke identitas pesanan melalui HMAC. Salin site key publik ke `frontend/.env` serta `backend/.env`, pin `public_key_b64` ke `QX_PINNED_PUBLIC_KEY_B64`, dan buat `QX_IDENTITY_HMAC_SECRET` acak yang sama stabilnya selama pemakaian database. Atur `QX_EXPECTED_ORIGIN` sama dengan domain frontend. Untuk log qX di panel realtime, aktifkan webhook HMAC. Vercel tidak menjalankan core Rust dan penyimpanan berkas qX sebagai satu proses; tempatkan layanan qX secara terpisah lalu arahkan `VITE_QX_GATE_URL` ke origin itu. Panduan rinci berada di [Backend_Security/README.md](Backend_Security/README.md).
 
-## 📁 Struktur Proyek
+## Login admin
 
-```
-Agent_Properties/
-├── frontend/
-│   ├── src/
-│   │   ├── components/      # PropertyCard, AgentPanel, AuthForm, ...
-│   │   ├── pages/           # Home, Search, Detail, Dashboard
-│   │   └── lib/             # api.js, auth.js
-│   ├── vite.config.js
-│   └── vercel.json
-└── backend/
-    └── src/
-        ├── config/          # migrate.js, db config
-        ├── middleware/       # auth.js, rateLimiter.js
-        ├── routes/          # auth.js, properties.js, agents.js
-        └── server.js
-```
+Buka `/admin`. Akun Admin Sistem dibuat pada migrasi pertama memakai `ADMIN_USERNAME` dan `ADMIN_PASSWORD`; akun Bang Manik dibuat memakai `FOUNDER_USERNAME` dan `FOUNDER_PASSWORD`. Jika database sudah memiliki akun admin lama, migrasi mengubah perannya menjadi `system_admin` dan password lama tetap dipakai. Migrasi tidak membuat atau menampilkan password default.
 
----
+## Pengelolaan katalog
 
-## ⚙️ Environment Variables
+Masuk melalui `/admin`, lalu tambah HP second dengan kategori Android, iPhone, Tablet, atau Aksesori. Toko dapat mengubah data dan gambar katalog melalui panel yang sama. Endpoint baru tersedia pada `/api/products`; `/api/properties` dipertahankan sebagai alias kompatibilitas. Katalog publik hanya menampilkan produk berkondisi second.
 
-Buat file `.env` di folder `backend/`:
-
-```env
-DATABASE_URL=postgresql://user:password@localhost:5432/agent_properties
-JWT_SECRET=your_jwt_secret_key
-PORT=3000
-```
-
----
-
-## 🚢 Deploy
-
-### Frontend — Vercel
-
-Live di: [https://agent-properties.vercel.app](https://agent-properties.vercel.app)
-
-Sudah dikonfigurasi via `vercel.json` — semua route diarahkan ke `index.html` untuk mendukung React Router:
-
-```json
-{
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
-}
-```
-
-### Backend — Vercel
-
-Live di: [https://backendproperties-agent.vercel.app](https://backendproperties-agent.vercel.app)
-
-Deploy sebagai serverless function di Vercel. Pastikan environment variables (`DATABASE_URL`, `JWT_SECRET`) sudah diset di dashboard Vercel.
-
-### Frontend (GitHub Pages) — Opsional
-
-```bash
-cd frontend
-npm run deploy
-```
-
----
-
-<div align="center">
-
-*Platform ini ditujukan untuk keperluan edukasi dan demonstrasi teknis.*
-
----
-
-Made by [hayqalbanihakim212-crypto](https://github.com/hayqalbanihakim212-crypto)
-
-</div>
+Nomor kontak toko berada di `frontend/src/config/store.js` dan `STORE_WHATSAPP_NUMBER` backend. Katalog mengambil 12 produk per halaman saat pengguna menggulir; gambar juga memakai lazy loading browser. Filter harga tersedia di bawah Rp500 ribu, di bawah Rp1 juta, dan di atas Rp1 juta.

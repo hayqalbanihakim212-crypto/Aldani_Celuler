@@ -23,7 +23,7 @@ export default function AdminSettings({ token, user, onLogout }) {
       return setMsg({ type: "error", text: "Password baru tidak cocok." });
     }
     if (form.newPassword.length < 8) {
-      return setMsg({ type: "error", text: "Password baru minimal 8 karakter." });
+      return setMsg({ type: "error", text: "Password baru minimal 12 karakter." });
     }
 
     setLoading(true);
@@ -92,7 +92,9 @@ export default function AdminSettings({ token, user, onLogout }) {
                   value={form.newPassword}
                   onChange={handleChange}
                   autoComplete="new-password"
-                  placeholder="Minimal 8 karakter"
+                  minLength={12}
+                  maxLength={72}
+                  placeholder="Minimal 12 karakter"
                 />
               </FormGroup>
               <FormGroup label="Konfirmasi Password Baru" required>

@@ -1,92 +1,64 @@
 import { useState } from "react";
-import useShare from "../hooks/useShare";
+import { formatRupiah } from "../config/store";
+import { prepareProductOrder } from "../services/api";
+import WhatsAppIcon from "./WhatsAppIcon";
 
-export default function PropertyCard({ item, onHubungi, onDetail }) {
+export default function PropertyCard({ item, preview = false }) {
   const images = Array.isArray(item.images) ? item.images.filter(Boolean) : [];
-  const [activeImg, setActiveImg] = useState(0);
-  const { handleShare, shareStatus } = useShare(item);
+  const condition = "Second";
+  const [ordering, setOrdering] = useState(false);
+  const [orderError, setOrderError] = useState("");
 
-  const openDetail = () => onDetail?.(item);
+  const startOrder = async () => {
+    if (ordering) return;
+    setOrdering(true);
+    setOrderError("");
+    try {
+      const response = await prepareProductOrder(item.id);
+      window.location.assign(response.data.whatsappUrl);
+    } catch (error) {
+      setOrderError(error.message || "Pesanan belum dapat diproses.");
+    } finally {
+      setOrdering(false);
+    }
+  };
 
   return (
-    <div
-      className="card property-card property-card-clickable"
-      onClick={openDetail}
-      role="link"
-      tabIndex={0}
-      onKeyDown={(e) => e.key === "Enter" && openDetail()}
-    >
-      {images.length > 0 ? (
-        <div className="card-gallery">
+    <article className={`product-card${preview ? " product-card-preview" : ""}`}>
+      <div className="product-image-wrap">
+        {images[0] ? (
           <img
-            src={images[activeImg]}
+            src={images[0]}
             alt={item.title}
-            className="card-gallery-main"
-            onError={(e) => {
-              e.target.style.display = "none";
-            }}
+            className="product-image"
+            loading="lazy"
+            decoding="async"
+            onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}
           />
-          {images.length > 1 && (
-            <div className="card-gallery-dots">
-              {images.map((_, i) => (
-                <button
-                  key={i}
-                  className={`gallery-dot${i === activeImg ? " active" : ""}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setActiveImg(i);
-                  }}
-                  aria-label={`Foto ${i + 1}`}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="card-gallery-empty">
-          <span>Tidak ada foto</span>
-        </div>
-      )}
-
-      <div className="card-body">
-        <div className="card-badges">
-          <span className="badge badge-type">{item.type}</span>
-          <span className="badge badge-legal">{item.status_legal}</span>
-        </div>
-        <h4 className="card-title">{item.title}</h4>
-        <p className="price">Rp {Number(item.price).toLocaleString("id-ID")}</p>
-        {item.size && <p className="card-meta">{item.size}</p>}
-        <p className="card-meta">{item.location}</p>
-        {item.owner && <p className="card-meta">{item.owner}</p>}
-        {item.description && <p className="card-desc">{item.description}</p>}
-
-        <div className="card-footer">
-          <div className="card-actions">
-            <button
-              className="btn-share"
-              onClick={handleShare}
-              aria-label="Bagikan properti"
-            >
-              {shareStatus === "copied"
-                ? "Tersalin"
-                : shareStatus === "error"
-                  ? "Gagal"
-                  : "Bagikan"}
-            </button>
-            {onHubungi && (
-              <button
-                className="btn-hubungi"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onHubungi(item);
-                }}
-              >
-                Hubungi Agen
-              </button>
-            )}
+        ) : (
+          <div className="product-placeholder" aria-label="Gambar produk belum tersedia">
+            <span className="placeholder-shape" />
+            <span className="placeholder-phone"><i /></span>
+            <span className="placeholder-label">{item.type || "SMARTPHONE"}</span>
           </div>
-        </div>
+        )}
+        <span className="product-condition">{condition}</span>
       </div>
-    </div>
+      <div className="product-info">
+        <div className="product-meta"><span>{item.type || "Smartphone"}</span><span>{item.location || "Medan"}</span></div>
+        <h3>{item.title}</h3>
+        {item.size && <p className="product-variant">{item.size}</p>}
+        {item.owner && <p className="product-variant">Garansi: {item.owner}</p>}
+        {item.description && <p className="product-description">{item.description}</p>}
+        <div className="product-bottom">
+          <div className="product-price"><small>Harga</small><strong>{item.price ? formatRupiah(item.price) : "Harga produk"}</strong></div>
+          <span className="price-stamp" aria-hidden="true">IDR</span>
+        </div>
+        <button className="product-order" type="button" onClick={preview ? undefined : startOrder} disabled={preview || ordering} aria-label={preview ? "Pratinjau tombol pesan" : undefined}>
+          <WhatsAppIcon /> {ordering ? "Memeriksa pesanan…" : "Pesan Sekarang"}
+        </button>
+        {!preview && orderError && <p className="order-error" role="alert">{orderError}</p>}
+      </div>
+    </article>
   );
 }

@@ -29,8 +29,14 @@ export default function AdminLogin({ onLogin }) {
     <div className="login-wrapper">
       <div className="login-box card">
         <div className="login-header">
-          <h2>Panel Admin</h2>
-          <p>PropTech &amp; Agen Hukum</p>
+          <a href="/" className="admin-login-brand">
+            <img src="/brand-logo.png" alt="" />
+            <span><strong>ALDANICELLULER</strong><small>Medan Store</small></span>
+          </a>
+          <div className="admin-login-title">
+            <h2>Masuk ke Admin</h2>
+            <p>Kelola toko dengan aman</p>
+          </div>
         </div>
 
         <form onSubmit={handleSubmit} className="login-form">

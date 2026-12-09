@@ -2,6 +2,7 @@ const pool = require("../config/db");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { JWT_SECRET, JWT_EXPIRY } = require("../middleware/auth");
+const { logSystemEvent } = require("../utils/systemLog");
 
 // Pelacak brute force sederhana (in-memory, cukup untuk single-instance)
 const loginAttempts = new Map();
@@ -31,13 +32,23 @@ const login = async (req, res) => {
   const ip = req.ip || req.connection.remoteAddress;
 
   if (checkBruteForce(ip)) {
+    logSystemEvent({
+      category: "security", severity: "warn", eventType: "login_lockout",
+      message: "Login attempt rejected by the local brute-force lockout",
+      requestId: req.requestId, metadata: { path: req.path },
+    });
     return res.status(429).json({
       success: false,
       message: "Terlalu banyak percobaan login. Coba lagi dalam 15 menit.",
     });
   }
 
-  const { username, password } = req.body;
+  const body = req.body;
+  if (!body || typeof body !== "object" || Array.isArray(body) ||
+      Object.keys(body).some((key) => !["username", "password"].includes(key))) {
+    return res.status(400).json({ success: false, message: "Input tidak valid" });
+  }
+  const { username, password } = body;
 
   if (
     !username ||
@@ -73,6 +84,11 @@ const login = async (req, res) => {
 
     if (!user || !valid || !user.is_active) {
       recordFailedAttempt(ip);
+      logSystemEvent({
+        category: "security", severity: "warn", eventType: "login_failed",
+        message: "Admin login failed",
+        requestId: req.requestId, metadata: { path: req.path },
+      });
       return res
         .status(401)
         .json({ success: false, message: "Username atau password salah" });
@@ -90,6 +106,12 @@ const login = async (req, res) => {
       { expiresIn: JWT_EXPIRY, issuer: "agent-property" },
     );
 
+    logSystemEvent({
+      category: "security", severity: "success", eventType: "login_succeeded",
+      message: "Admin login succeeded", requestId: req.requestId, actorUserId: user.id,
+      metadata: { role: user.role },
+    });
+
     res.json({
       success: true,
       token,
@@ -97,6 +119,10 @@ const login = async (req, res) => {
     });
   } catch (err) {
     console.error("[AUTH] Login error:", err.message);
+    logSystemEvent({
+      category: "diagnostic", severity: "error", eventType: "login_service_error",
+      message: "Login service could not complete its database operation", requestId: req.requestId,
+    });
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
@@ -122,17 +148,23 @@ const me = async (req, res) => {
 
 // POST /api/auth/change-password (admin mengubah password sendiri)
 const changePassword = async (req, res) => {
-  const { currentPassword, newPassword } = req.body;
+  const body = req.body;
+  if (!body || typeof body !== "object" || Array.isArray(body) ||
+      Object.keys(body).some((key) => !["currentPassword", "newPassword"].includes(key))) {
+    return res.status(400).json({ success: false, message: "Input tidak valid" });
+  }
+  const { currentPassword, newPassword } = body;
 
-  if (!currentPassword || !newPassword) {
+  if (typeof currentPassword !== "string" || typeof newPassword !== "string" ||
+      !currentPassword || !newPassword) {
     return res
       .status(400)
       .json({ success: false, message: "Semua field wajib diisi" });
   }
-  if (newPassword.length < 8) {
+  if (newPassword.length < 12 || Buffer.byteLength(newPassword, "utf8") > 72) {
     return res
       .status(400)
-      .json({ success: false, message: "Password baru minimal 8 karakter" });
+      .json({ success: false, message: "Password baru harus 12 karakter atau lebih dan maksimal 72 byte" });
   }
 
   try {
@@ -161,6 +193,12 @@ const changePassword = async (req, res) => {
       hash,
       req.user.id,
     ]);
+
+    logSystemEvent({
+      category: "forensic", severity: "success", eventType: "account_password_changed",
+      message: "An admin account password was changed", requestId: req.requestId,
+      actorUserId: req.user.id,
+    });
 
     res.json({ success: true, message: "Password berhasil diubah" });
   } catch (err) {

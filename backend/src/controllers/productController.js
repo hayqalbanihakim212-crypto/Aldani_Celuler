@@ -3,16 +3,23 @@ const pool = require("../config/db");
 const ALLOWED_SORT = ["created_at", "price", "title"];
 const ALLOWED_ORDER = ["ASC", "DESC"];
 const MAX_IMAGES = 5;
+const PRODUCT_CATEGORIES = ["Android", "iPhone", "Tablet", "Aksesori"];
 
 const sanitizeImages = (images) => {
   if (!Array.isArray(images)) return [];
-  return images
-    .filter((url) => typeof url === "string" && url.startsWith("http"))
-    .slice(0, MAX_IMAGES);
+  return images.slice(0, MAX_IMAGES).filter((value) => {
+    if (typeof value !== "string") return false;
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" && !url.username && !url.password;
+    } catch {
+      return false;
+    }
+  });
 };
 
-// GET /api/properties
-const getAllProperties = async (req, res) => {
+// `products` is canonical; the migration keeps an updatable `properties` compatibility view.
+const getAllProducts = async (req, res) => {
   try {
     const {
       type,
@@ -26,7 +33,7 @@ const getAllProperties = async (req, res) => {
     } = req.query;
 
     const safeSort = ALLOWED_SORT.includes(sort) ? sort : "created_at";
-    const safeOrder = ALLOWED_ORDER.includes(order.toUpperCase())
+    const safeOrder = typeof order === "string" && ALLOWED_ORDER.includes(order.toUpperCase())
       ? order.toUpperCase()
       : "DESC";
     const safePage = Math.max(1, parseInt(page, 10) || 1);
@@ -37,19 +44,25 @@ const getAllProperties = async (req, res) => {
     const values = [];
     let idx = 1;
 
+    conditions.push(`type = ANY($${idx++})`);
+    values.push(PRODUCT_CATEGORIES);
+    conditions.push("status_legal = 'Second'");
     if (type) {
-      conditions.push(`type ILIKE $${idx++}`);
-      values.push(`%${type}%`);
+      if (!PRODUCT_CATEGORIES.includes(type)) conditions.push("FALSE");
+      else {
+        conditions.push(`type = $${idx++}`);
+        values.push(type);
+      }
     }
     if (location) {
       conditions.push(`location ILIKE $${idx++}`);
       values.push(`%${location}%`);
     }
-    if (min_price && !isNaN(Number(min_price))) {
+    if (min_price !== undefined && Number.isFinite(Number(min_price)) && Number(min_price) >= 0) {
       conditions.push(`price >= $${idx++}`);
       values.push(Number(min_price));
     }
-    if (max_price && !isNaN(Number(max_price))) {
+    if (max_price !== undefined && Number.isFinite(Number(max_price)) && Number(max_price) >= 0) {
       conditions.push(`price <= $${idx++}`);
       values.push(Number(max_price));
     }
@@ -58,7 +71,7 @@ const getAllProperties = async (req, res) => {
       conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
     const countResult = await pool.query(
-      `SELECT COUNT(*) FROM properties ${whereClause}`,
+      `SELECT COUNT(*) FROM products ${whereClause}`,
       values,
     );
     const total = parseInt(countResult.rows[0].count, 10);
@@ -67,7 +80,7 @@ const getAllProperties = async (req, res) => {
     const result = await pool.query(
       `SELECT id, title, price, type, status_legal, location, description,
               contact, owner, size, images, created_at
-       FROM properties ${whereClause}
+       FROM products ${whereClause}
        ORDER BY ${safeSort} ${safeOrder}
        LIMIT $${idx++} OFFSET $${idx++}`,
       values,
@@ -81,37 +94,40 @@ const getAllProperties = async (req, res) => {
       data: result.rows,
     });
   } catch (err) {
-    console.error("[PROPERTY] getAllProperties:", err.message);
+    console.error("[PRODUCT] getAllProducts:", err.message);
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
 
-// GET /api/properties/:id
-const getPropertyById = async (req, res) => {
+// GET /api/products/:id
+const getProductById = async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id))
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1)
       return res
         .status(400)
         .json({ success: false, message: "ID tidak valid" });
 
-    const result = await pool.query("SELECT * FROM properties WHERE id = $1", [
-      id,
-    ]);
+    const result = await pool.query(
+      `SELECT id, title, price, type, status_legal, location, description,
+              contact, owner, size, images, created_at
+       FROM products WHERE id = $1 AND type = ANY($2) AND status_legal = 'Second'`,
+      [id, PRODUCT_CATEGORIES],
+    );
     if (result.rowCount === 0)
       return res
         .status(404)
-        .json({ success: false, message: "Properti tidak ditemukan" });
+        .json({ success: false, message: "Produk tidak ditemukan" });
 
     res.json({ success: true, data: result.rows[0] });
   } catch (err) {
-    console.error("[PROPERTY] getPropertyById:", err.message);
+    console.error("[PRODUCT] getProductById:", err.message);
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
 
-// POST /api/properties  [admin only]
-const createProperty = async (req, res) => {
+// POST /api/products  [admin only]
+const createProduct = async (req, res) => {
   try {
     const {
       title,
@@ -129,7 +145,7 @@ const createProperty = async (req, res) => {
     const safeImages = sanitizeImages(images);
 
     const result = await pool.query(
-      `INSERT INTO properties
+      `INSERT INTO products
          (title, price, type, status_legal, location, description, contact, owner, size, images)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
        RETURNING *`,
@@ -149,20 +165,20 @@ const createProperty = async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: "Properti berhasil ditambahkan",
+      message: "Produk berhasil ditambahkan",
       data: result.rows[0],
     });
   } catch (err) {
-    console.error("[PROPERTY] createProperty:", err.message);
+    console.error("[PRODUCT] createProduct:", err.message);
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
 
-// PUT /api/properties/:id  [admin only]
-const updateProperty = async (req, res) => {
+// PUT /api/products/:id  [admin only]
+const updateProduct = async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id))
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1)
       return res
         .status(400)
         .json({ success: false, message: "ID tidak valid" });
@@ -183,11 +199,11 @@ const updateProperty = async (req, res) => {
     const safeImages = sanitizeImages(images);
 
     const result = await pool.query(
-      `UPDATE properties
+      `UPDATE products
        SET title=$1, price=$2, type=$3, status_legal=$4, location=$5,
            description=$6, contact=$7, owner=$8, size=$9, images=$10,
            updated_at=NOW()
-       WHERE id=$11
+       WHERE id=$11 AND type = ANY($12) AND status_legal = 'Second'
        RETURNING *`,
       [
         title,
@@ -201,54 +217,55 @@ const updateProperty = async (req, res) => {
         size || "",
         safeImages,
         id,
+        PRODUCT_CATEGORIES,
       ],
     );
 
     if (result.rowCount === 0)
       return res
         .status(404)
-        .json({ success: false, message: "Properti tidak ditemukan" });
+        .json({ success: false, message: "Produk tidak ditemukan" });
 
     res.json({
       success: true,
-      message: "Properti berhasil diupdate",
+      message: "Produk berhasil diperbarui",
       data: result.rows[0],
     });
   } catch (err) {
-    console.error("[PROPERTY] updateProperty:", err.message);
+    console.error("[PRODUCT] updateProduct:", err.message);
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
 
-// DELETE /api/properties/:id  [admin only]
-const deleteProperty = async (req, res) => {
+// DELETE /api/products/:id  [admin only]
+const deleteProduct = async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (isNaN(id))
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1)
       return res
         .status(400)
         .json({ success: false, message: "ID tidak valid" });
 
     const result = await pool.query(
-      "DELETE FROM properties WHERE id = $1 RETURNING id, title",
-      [id],
+      "DELETE FROM products WHERE id = $1 AND type = ANY($2) AND status_legal = 'Second' RETURNING id, title",
+      [id, PRODUCT_CATEGORIES],
     );
     if (result.rowCount === 0)
       return res
         .status(404)
-        .json({ success: false, message: "Properti tidak ditemukan" });
+        .json({ success: false, message: "Produk tidak ditemukan" });
 
-    res.json({ success: true, message: "Properti berhasil dihapus" });
+    res.json({ success: true, message: "Produk berhasil dihapus" });
   } catch (err) {
-    console.error("[PROPERTY] deleteProperty:", err.message);
+    console.error("[PRODUCT] deleteProduct:", err.message);
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
 
 module.exports = {
-  getAllProperties,
-  getPropertyById,
-  createProperty,
-  updateProperty,
-  deleteProperty,
+  getAllProducts,
+  getProductById,
+  createProduct,
+  updateProduct,
+  deleteProduct,
 };

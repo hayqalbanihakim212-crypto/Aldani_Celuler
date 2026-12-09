@@ -1,12 +1,25 @@
 import { clearSession } from "../../services/auth";
+import { useEffect, useState } from "react";
+import BrandLoader from "../../components/BrandLoader";
 
 export default function AdminLayout({ user, activeTab, setTab, onLogout, children }) {
-  const nav = [
-    { key: "requests",   label: "Permintaan Klien" },
-    { key: "properties", label: "Kelola Properti" },
-    { key: "documents",  label: "Draft Legal" },
-    { key: "settings",   label: "Pengaturan" },
-  ];
+  const [navigating, setNavigating] = useState(false);
+  useEffect(() => {
+    setNavigating(true);
+    const timer = window.setTimeout(() => setNavigating(false), 320);
+    return () => window.clearTimeout(timer);
+  }, [activeTab]);
+  const isMarketing = user?.role === "marketing";
+  const nav = isMarketing
+    ? [
+        { key: "marketing", label: "Pemasaran" },
+        { key: "settings", label: "Pengaturan Akun" },
+      ]
+    : [
+        { key: "system", label: "Admin Sistem" },
+        { key: "products", label: "Kelola Produk" },
+        { key: "settings", label: "Pengaturan Akun" },
+      ];
 
   const handleLogout = () => {
     clearSession();
@@ -17,8 +30,10 @@ export default function AdminLayout({ user, activeTab, setTab, onLogout, childre
     <div className="admin-wrapper">
       <aside className="admin-sidebar">
         <div className="sidebar-brand">
-          <span className="sidebar-brand-title">PropTech Admin</span>
-          <span className="sidebar-brand-sub">{user?.username}</span>
+          <img className="sidebar-logo" src="/brand-logo.png" alt="" />
+          <span className="sidebar-brand-title">ALDANICELLULER</span>
+          <span className="sidebar-brand-sub">{isMarketing ? "Pendiri · Pemasaran" : "Admin Sistem"}</span>
+          <span className="sidebar-brand-user">{user?.username}</span>
         </div>
 
         <nav className="sidebar-nav">
@@ -44,6 +59,7 @@ export default function AdminLayout({ user, activeTab, setTab, onLogout, childre
       <main className="admin-main">
         {children}
       </main>
+      {navigating && <BrandLoader message="Membuka halaman…" overlay />}
     </div>
   );
 }

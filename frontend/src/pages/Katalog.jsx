@@ -1,104 +1,184 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import PropertyCard from "../components/PropertyCard";
+import WhatsAppIcon from "../components/WhatsAppIcon";
+import { STORE, whatsappUrl } from "../config/store";
+import TrustSection from "../components/TrustSection";
+import "../TrustSection.css";
+
+const priceFilters = [
+  { id: "under-500", label: "Di bawah Rp500rb" },
+  { id: "under-1m", label: "Di bawah Rp1 juta" },
+  { id: "over-1m", label: "Di atas Rp1 juta" },
+];
 
 function SkeletonCard() {
   return (
-    <div className="skeleton-card">
-      <div className="skeleton-badge-row">
-        <div className="skeleton skeleton-badge" />
-        <div className="skeleton skeleton-badge" />
-      </div>
+    <div className="product-skeleton" aria-hidden="true">
+      <div className="skeleton skeleton-image" />
+      <div className="skeleton skeleton-line-short" />
       <div className="skeleton skeleton-title" />
       <div className="skeleton skeleton-price" />
-      <div className="skeleton skeleton-line" />
-      <div className="skeleton skeleton-line-short" />
-      <div className="skeleton skeleton-desc" />
-      <div className="skeleton skeleton-desc" style={{ width: "75%" }} />
-      <div className="skeleton-footer">
-        <div className="skeleton skeleton-contact" />
-      </div>
+      <div className="skeleton skeleton-action" />
     </div>
   );
 }
 
-export default function Katalog({
-  properties,
-  loading,
-  onRefresh,
-  onHubungi,
-  onDetail,
-}) {
-  const [search, setSearch] = useState("");
-  const [filterType, setFilterType] = useState("semua");
+export default function Katalog({ products, loading, loadError, onRefresh, onLoadMore, filterPrice, onFilterPriceChange, loadingMore, hasMore, totalProducts }) {
+  const loadMoreRef = useRef(null);
+  const secondProducts = useMemo(
+    () => products.filter((product) => product.status_legal === "Second"),
+    [products],
+  );
+  const filtered = secondProducts;
 
-  const filtered = properties.filter((p) => {
-    const matchSearch =
-      p.title?.toLowerCase().includes(search.toLowerCase()) ||
-      p.location?.toLowerCase().includes(search.toLowerCase());
-    const matchType = filterType === "semua" || p.type?.includes(filterType);
-    return matchSearch && matchType;
-  });
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || !hasMore || loading || loadingMore || loadError || !("IntersectionObserver" in window)) return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) onLoadMore();
+    }, { rootMargin: "180px 0px" });
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, loading, loadingMore, loadError, onLoadMore]);
 
   return (
-    <div className="page-katalog">
-      <div className="katalog-header">
-        <div>
-          <h2>Daftar Properti Tersedia</h2>
-          <p className="subtitle">
-            {loading
-              ? "Memuat data..."
-              : `${filtered.length} properti ditemukan`}
-          </p>
+    <main>
+      <section className="store-hero" id="beranda">
+        <div className="hero-copy">
+          <p className="eyebrow"><span /> TOKO HP PILIHAN MEDAN</p>
+          <h1>Smartphone Murah,<br /><span>Belanja Lebih Mudah.</span></h1>
+          <p className="hero-description">HP second pilihan dengan harga bersahabat.</p>
+          <div className="hero-actions">
+            <a className="button-primary" href="#produk">Lihat HP second</a>
+          </div>
         </div>
-        <button className="btn-refresh" onClick={onRefresh} disabled={loading}>
-          Perbarui
-        </button>
-      </div>
+        <div className="hero-art" aria-label="Ilustrasi HP second pilihan">
+          <span className="art-orbit" aria-hidden="true" />
+          <span className="art-accent" aria-hidden="true" />
+          <div className="hero-phone phone-cyan" aria-hidden="true"><i /></div>
+          <div className="hero-phone phone-blue" aria-hidden="true"><i /></div>
+          <div className="hero-phone phone-navy" aria-hidden="true"><i /></div>
+          <div className="art-caption"><b>HP SECOND</b><span>MEDAN STORE</span></div>
+          <span className="art-plus" aria-hidden="true">+</span>
+        </div>
+      </section>
 
-      <div className="filter-bar">
-        <input
-          type="text"
-          placeholder="Cari judul atau lokasi..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="search-input"
-          disabled={loading}
-        />
-        <select
-          value={filterType}
-          onChange={(e) => setFilterType(e.target.value)}
-          className="filter-select"
-          disabled={loading}
-        >
-          <option value="semua">Semua Tipe</option>
-          <option value="Jual">Dijual</option>
-          <option value="Sewa">Disewa</option>
-        </select>
-      </div>
+      <section className="catalog-section" id="produk">
+        <div className="section-heading">
+          <div><h2>HP second pilihan</h2></div>
+          <button className="refresh-link" onClick={onRefresh} disabled={loading}>
+            {loading ? "Memuat…" : "Perbarui"}
+          </button>
+        </div>
 
-      {loading ? (
-        <div className="card-grid">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <SkeletonCard key={i} />
+        <div className="price-filters" role="group" aria-label="Filter harga">
+          {priceFilters.map((filter) => (
+            <button
+              key={filter.id}
+              className={`price-filter${filterPrice === filter.id ? " active" : ""}`}
+              onClick={() => onFilterPriceChange((active) => active === filter.id ? "all" : filter.id)}
+              aria-pressed={filterPrice === filter.id}
+            >
+              <span className="filter-check" aria-hidden="true">✓</span>
+              <span className="filter-copy"><strong>{filter.label}</strong></span>
+            </button>
           ))}
         </div>
-      ) : filtered.length === 0 ? (
-        <div className="empty-state">
-          <p>Belum ada properti yang terdaftar.</p>
-          <small>Silakan hubungi agen kami untuk informasi lebih lanjut.</small>
+
+        {filterPrice !== "all" && (
+          <div className="active-filter-row">
+            <span>{priceFilters.find((filter) => filter.id === filterPrice)?.label}</span>
+            <button onClick={() => onFilterPriceChange("all")}>Hapus filter</button>
+          </div>
+        )}
+
+        <div className="results-line">
+          <p>{loading ? "Menyiapkan katalog…" : `${filtered.length} dari ${totalProducts} HP second`}</p>
         </div>
-      ) : (
-        <div className="card-grid">
-          {filtered.map((item) => (
-            <PropertyCard
-              key={item.id}
-              item={item}
-              onHubungi={onHubungi}
-              onDetail={onDetail}
-            />
-          ))}
+
+        {loading ? (
+          <>
+            <div className="store-loading" role="status" aria-live="polite">
+              <span className="loading-spinner" aria-hidden="true" />
+              <span><strong>{STORE.slogan}</strong><small>TOKO HP PILIHAN MEDAN</small></span>
+            </div>
+            <div className="product-grid" aria-label="Memuat katalog">
+              {Array.from({ length: 4 }, (_, index) => <SkeletonCard key={index} />)}
+            </div>
+          </>
+        ) : loadError && !filtered.length ? (
+          <div className="catalog-empty catalog-error">
+            <span className="empty-symbol">!</span>
+            <h3>Katalog belum tersambung.</h3>
+            <p>{loadError}</p>
+            <button className="button-primary" onClick={onRefresh}>Coba muat lagi</button>
+          </div>
+        ) : filtered.length ? (
+          <>
+            <div className="product-grid">
+              {filtered.map((item) => <PropertyCard key={item.id} item={item} />)}
+            </div>
+            {loadError && (
+              <div className="lazy-load-error" role="alert">
+                <span>{loadError}</span>
+                <button onClick={onLoadMore}>Coba lagi</button>
+              </div>
+            )}
+            {hasMore && !loadError && (
+              <div className="lazy-load-status" ref={loadMoreRef} role="status" aria-live="polite">
+                {loadingMore ? (
+                  <>
+                    <span className="loading-spinner" aria-hidden="true" />
+                    <span><strong>{STORE.slogan}</strong><small>Memuat pilihan HP berikutnya…</small></span>
+                  </>
+                ) : (
+                  <>
+                    <span className="lazy-load-hint">Gulir untuk memuat pilihan berikutnya</span>
+                    <button className="lazy-load-button" type="button" onClick={onLoadMore}>Muat lainnya</button>
+                  </>
+                )}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="catalog-empty">
+            <span className="empty-symbol">⌕</span>
+            <h3>HP second segera hadir.</h3>
+            <p>Tanyakan stok dan harga langsung ke ALDANICELLULER.</p>
+            <a className="button-primary" href={whatsappUrl()} target="_blank" rel="noreferrer">
+              <WhatsAppIcon /> Tanya via WhatsApp
+            </a>
+          </div>
+        )}
+      </section>
+
+      <TrustSection />
+
+      <footer className="store-footer" id="kontak">
+        <div className="footer-brand">
+          <strong>{STORE.name}</strong>
+          <span>{STORE.subtitle}</span>
         </div>
-      )}
-    </div>
+        <div className="footer-links" aria-label="Kontak ALDANICELLULER">
+          <a className="contact-button contact-whatsapp" href={whatsappUrl()} target="_blank" rel="noreferrer">
+            <span className="contact-icon"><WhatsAppIcon /></span>
+            <span className="contact-copy"><strong>WhatsApp</strong><small>{STORE.whatsappDisplay}</small></span>
+          </a>
+          <button className="contact-button" type="button" disabled>
+            <span className="contact-icon" aria-hidden="true">◎</span>
+            <span className="contact-copy"><strong>Instagram</strong><small>@{STORE.instagram} · Segera hadir</small></span>
+          </button>
+          <button className="contact-button" type="button" disabled>
+            <span className="contact-icon" aria-hidden="true">@</span>
+            <span className="contact-copy"><strong>Email</strong><small>{STORE.email} · Segera hadir</small></span>
+          </button>
+          <a className="contact-button" href={`tel:${STORE.issuePhone}`}>
+            <span className="contact-icon" aria-hidden="true">!</span>
+            <span className="contact-copy"><strong>Laporkan masalah</strong><small>{STORE.issuePhone}</small></span>
+          </a>
+        </div>
+        <small className="footer-copyright">Medan Store · © {new Date().getFullYear()}</small>
+      </footer>
+    </main>
   );
 }

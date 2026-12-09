@@ -1,17 +1,21 @@
 import { useState, useEffect } from "react";
 import AdminLogin from "./AdminLogin";
 import AdminLayout from "./AdminLayout";
-import AdminRequests from "./AdminRequests";
-import AdminProperties from "./AdminProperties";
-import AdminDocuments from "./AdminDocuments";
+import AdminProducts from "./AdminProducts";
 import AdminSettings from "./AdminSettings";
+import AdminSystem from "./AdminSystem";
+import AdminMarketing from "./AdminMarketing";
+import BrandLoader from "../../components/BrandLoader";
+import "../../App.css";
+import "../../Storefront.css";
+import "./AdminViews.css";
 import { getToken, getUser, clearSession, saveSession } from "../../services/auth";
 import { getMe } from "../../services/api";
 
 export default function AdminApp() {
   const [token, setToken] = useState(getToken);
   const [user, setUser] = useState(getUser);
-  const [tab, setTab] = useState("requests");
+  const [tab, setTab] = useState(() => getUser()?.role === "marketing" ? "marketing" : "system");
   const [verifying, setVerifying] = useState(!!getToken());
 
   // Verifikasi token saat pertama kali buka
@@ -21,6 +25,7 @@ export default function AdminApp() {
       .then((data) => {
         setUser(data.data);
         saveSession(token, data.data);
+        setTab(data.data.role === "marketing" ? "marketing" : "system");
       })
       .catch(() => {
         clearSession();
@@ -33,6 +38,7 @@ export default function AdminApp() {
   const handleLogin = (t, u) => {
     setToken(t);
     setUser(u);
+    setTab(u.role === "marketing" ? "marketing" : "system");
   };
 
   const handleLogout = () => {
@@ -42,24 +48,32 @@ export default function AdminApp() {
   };
 
   if (verifying) {
-    return (
-      <div className="verify-screen">
-        <p>Memeriksa sesi...</p>
-      </div>
-    );
+    return <BrandLoader message="Memeriksa sesi admin…" />;
   }
 
   if (!token || !user) {
     return <AdminLogin onLogin={handleLogin} />;
   }
 
+  if (!["system_admin", "marketing", "admin"].includes(user.role)) {
+    return (
+      <div className="verify-screen">
+        <div className="admin-denied">
+          <h2>Akses admin belum tersedia</h2>
+          <p>Akun ini belum memiliki peran Admin Sistem atau Pemasaran.</p>
+          <button className="btn-primary-sm" onClick={handleLogout}>Keluar</button>
+        </div>
+      </div>
+    );
+  }
+
   const renderPage = () => {
     switch (tab) {
-      case "requests":   return <AdminRequests token={token} />;
-      case "properties": return <AdminProperties token={token} />;
-      case "documents":  return <AdminDocuments token={token} />;
-      case "settings":   return <AdminSettings token={token} user={user} onLogout={handleLogout} />;
-      default:           return <AdminRequests token={token} />;
+      case "system": return <AdminSystem token={token} />;
+      case "marketing": return <AdminMarketing token={token} />;
+      case "products": return <AdminProducts token={token} />;
+      case "settings": return <AdminSettings token={token} user={user} onLogout={handleLogout} />;
+      default: return user.role === "marketing" ? <AdminMarketing token={token} /> : <AdminSystem token={token} />;
     }
   };
 

@@ -1,0 +1,21 @@
+export const STORE = {
+  name: "ALDANICELLULER",
+  subtitle: "Medan Store",
+  slogan: "Smartphone Murah, Belanja Lebih Mudah.",
+  whatsapp: "6283836490900",
+  whatsappDisplay: "083836490900",
+  instagram: "aldanicellulermedan.id",
+  email: "aldanicelluler12@gmail.com",
+  issuePhone: "0882019850691",
+};
+
+export const whatsappUrl = (message = "Halo ALDANICELLULER, saya ingin bertanya tentang produk.") =>
+  `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(message)}`;
+
+export const formatRupiah = (amount) =>
+  new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(Number(amount) || 0);
+

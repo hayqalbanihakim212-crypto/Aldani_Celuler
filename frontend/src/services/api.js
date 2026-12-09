@@ -1,4 +1,6 @@
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+import { ensureQxGuardLoaded } from "../security/qx";
+
+const BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
 const handleResponse = async (res) => {
   const data = await res.json();
@@ -38,6 +40,100 @@ export const changePassword = async (token, currentPassword, newPassword) => {
 };
 
 // ===== PROPERTIES (publik) =====
+export const getProducts = async (filters = {}) => {
+  const params = new URLSearchParams(filters).toString();
+  const res = await fetch(`${BASE_URL}/products${params ? "?" + params : ""}`);
+  return handleResponse(res);
+};
+
+export const prepareProductOrder = async (productId) => {
+  await ensureQxGuardLoaded();
+  const res = await fetch(`${BASE_URL}/orders/prepare`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ productId }),
+  });
+  return handleResponse(res);
+};
+
+export const getPublicReviews = async () => {
+  const res = await fetch(`${BASE_URL}/reviews`);
+  return handleResponse(res);
+};
+
+export const submitBuyerReview = async (data) => {
+  await ensureQxGuardLoaded();
+  const res = await fetch(`${BASE_URL}/reviews`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  return handleResponse(res);
+};
+
+// ===== ROLE-SCOPED ADMIN =====
+export const getSystemOverview = async (token) => {
+  const res = await fetch(`${BASE_URL}/admin/system-overview`, { headers: authHeaders(token) });
+  return handleResponse(res);
+};
+
+export const getSystemEvents = async (token, filters = {}) => {
+  const params = new URLSearchParams(filters).toString();
+  const res = await fetch(`${BASE_URL}/admin/system-events${params ? `?${params}` : ""}`, {
+    headers: authHeaders(token),
+  });
+  return handleResponse(res);
+};
+
+export const getMarketingOverview = async (token) => {
+  const res = await fetch(`${BASE_URL}/admin/marketing/overview`, { headers: authHeaders(token) });
+  return handleResponse(res);
+};
+
+export const updateSaleStatus = async (token, id, status) => {
+  const res = await fetch(`${BASE_URL}/admin/marketing/orders/${id}/status`, {
+    method: "PATCH",
+    headers: authHeaders(token),
+    body: JSON.stringify({ status }),
+  });
+  return handleResponse(res);
+};
+
+export const updateReviewStatus = async (token, id, status) => {
+  const res = await fetch(`${BASE_URL}/admin/marketing/reviews/${id}/status`, {
+    method: "PATCH",
+    headers: authHeaders(token),
+    body: JSON.stringify({ status }),
+  });
+  return handleResponse(res);
+};
+
+export const createProduct = async (token, data) => {
+  const res = await fetch(`${BASE_URL}/products`, {
+    method: "POST",
+    headers: authHeaders(token),
+    body: JSON.stringify(data),
+  });
+  return handleResponse(res);
+};
+
+export const updateProduct = async (token, id, data) => {
+  const res = await fetch(`${BASE_URL}/products/${id}`, {
+    method: "PUT",
+    headers: authHeaders(token),
+    body: JSON.stringify(data),
+  });
+  return handleResponse(res);
+};
+
+export const deleteProduct = async (token, id) => {
+  const res = await fetch(`${BASE_URL}/products/${id}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+  return handleResponse(res);
+};
+
 export const getProperties = async (filters = {}) => {
   const params = new URLSearchParams(filters).toString();
   const res = await fetch(`${BASE_URL}/properties${params ? "?" + params : ""}`);

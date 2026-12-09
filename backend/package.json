@@ -1,12 +1,12 @@
 {
-  "name": "agent-property-backend",
+  "name": "aldanicelluler-backend",
   "version": "1.0.0",
-  "description": "Backend API untuk PropTech & Legal Agent",
+  "description": "Backend API katalog ALDANICELLULER Medan Store",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "migrate": "node src/config/migrate.js"
+    "migrate": "node migrate.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
