@@ -39,7 +39,7 @@ export const changePassword = async (token, currentPassword, newPassword) => {
   return handleResponse(res);
 };
 
-// ===== PROPERTIES (publik) =====
+// ===== PRODUK (publik) =====
 export const getProducts = async (filters = {}) => {
   const params = new URLSearchParams(filters).toString();
   const res = await fetch(`${BASE_URL}/products${params ? "?" + params : ""}`);
@@ -128,105 +128,6 @@ export const updateProduct = async (token, id, data) => {
 
 export const deleteProduct = async (token, id) => {
   const res = await fetch(`${BASE_URL}/products/${id}`, {
-    method: "DELETE",
-    headers: authHeaders(token),
-  });
-  return handleResponse(res);
-};
-
-export const getProperties = async (filters = {}) => {
-  const params = new URLSearchParams(filters).toString();
-  const res = await fetch(`${BASE_URL}/properties${params ? "?" + params : ""}`);
-  return handleResponse(res);
-};
-
-export const getPropertyById = async (id) => {
-  const res = await fetch(`${BASE_URL}/properties/${id}`);
-  return handleResponse(res);
-};
-
-// ===== PROPERTIES (admin) =====
-export const createProperty = async (token, data) => {
-  const res = await fetch(`${BASE_URL}/properties`, {
-    method: "POST",
-    headers: authHeaders(token),
-    body: JSON.stringify(data),
-  });
-  return handleResponse(res);
-};
-
-export const updateProperty = async (token, id, data) => {
-  const res = await fetch(`${BASE_URL}/properties/${id}`, {
-    method: "PUT",
-    headers: authHeaders(token),
-    body: JSON.stringify(data),
-  });
-  return handleResponse(res);
-};
-
-export const deleteProperty = async (token, id) => {
-  const res = await fetch(`${BASE_URL}/properties/${id}`, {
-    method: "DELETE",
-    headers: authHeaders(token),
-  });
-  return handleResponse(res);
-};
-
-// ===== DOCUMENTS (admin) =====
-export const generateDocument = async (token, data) => {
-  const res = await fetch(`${BASE_URL}/documents/generate`, {
-    method: "POST",
-    headers: authHeaders(token),
-    body: JSON.stringify(data),
-  });
-  return handleResponse(res);
-};
-
-export const getDocuments = async (token) => {
-  const res = await fetch(`${BASE_URL}/documents`, {
-    headers: authHeaders(token),
-  });
-  return handleResponse(res);
-};
-
-// ===== CLIENT REQUESTS =====
-// Publik — klien mengirim
-export const submitRequest = async (data) => {
-  const res = await fetch(`${BASE_URL}/requests`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  return handleResponse(res);
-};
-
-// Admin — kelola request
-export const getRequests = async (token, filters = {}) => {
-  const params = new URLSearchParams(filters).toString();
-  const res = await fetch(`${BASE_URL}/requests${params ? "?" + params : ""}`, {
-    headers: authHeaders(token),
-  });
-  return handleResponse(res);
-};
-
-export const getRequestById = async (token, id) => {
-  const res = await fetch(`${BASE_URL}/requests/${id}`, {
-    headers: authHeaders(token),
-  });
-  return handleResponse(res);
-};
-
-export const updateRequestStatus = async (token, id, status, catatan_admin = "") => {
-  const res = await fetch(`${BASE_URL}/requests/${id}/status`, {
-    method: "PATCH",
-    headers: authHeaders(token),
-    body: JSON.stringify({ status, catatan_admin }),
-  });
-  return handleResponse(res);
-};
-
-export const deleteRequest = async (token, id) => {
-  const res = await fetch(`${BASE_URL}/requests/${id}`, {
     method: "DELETE",
     headers: authHeaders(token),
   });

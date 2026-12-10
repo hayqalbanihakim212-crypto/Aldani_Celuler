@@ -10,7 +10,6 @@ frontend/                 React + Vite: storefront dan panel admin
   src/Storefront.css       Gaya biru minimalis dengan aksen geometris ringan
 backend/                  Express API, PostgreSQL, autentikasi admin
 Backend_Security/          Layanan qX security gate mandiri
-referensi/                 Acuan gaya dan preview desain
 ```
 
 Backend katalog dan layanan qX berjalan sebagai dua proses, dengan integrasi pemesanan yang tersambung. Setiap klik **Pesan Sekarang** menjalankan CAPTCHA qX; backend toko memverifikasi paspor, membaca ulang harga dari database, lalu mengirim pembeli ke WhatsApp. Jika qX belum dikonfigurasi, pemesanan ditolak. Site key bersifat publik; jangan pernah taruh admin key, kode pengguna, atau kunci privat di browser.
@@ -51,3 +50,18 @@ Buka `/admin`. Akun Admin Sistem dibuat pada migrasi pertama memakai `ADMIN_USER
 Masuk melalui `/admin`, lalu tambah HP second dengan kategori Android, iPhone, Tablet, atau Aksesori. Toko dapat mengubah data dan gambar katalog melalui panel yang sama. Endpoint baru tersedia pada `/api/products`; `/api/properties` dipertahankan sebagai alias kompatibilitas. Katalog publik hanya menampilkan produk berkondisi second.
 
 Nomor kontak toko berada di `frontend/src/config/store.js` dan `STORE_WHATSAPP_NUMBER` backend. Katalog mengambil 12 produk per halaman saat pengguna menggulir; gambar juga memakai lazy loading browser. Filter harga tersedia di bawah Rp500 ribu, di bawah Rp1 juta, dan di atas Rp1 juta.
+
+## Perintah penting
+
+| Lokasi | Perintah | Fungsi |
+| --- | --- | --- |
+| `backend` | `npm run migrate` | Membuat/menyesuaikan skema database (aman diulang; mengubah tabel lama `properties` menjadi `products`) |
+| `backend` | `npm run cleanup:legacy` | Dry-run: melaporkan sisa data Agent_Properties. Tambahkan `-- --apply` untuk menghapus (backup dulu) |
+| `backend` | `npm run dev` | API lokal di `localhost:5000`; cek `GET /api/health` |
+| `frontend` | `npm run dev` / `npm run build` / `npm run lint` | Pengembangan, build produksi, pemeriksaan kode |
+
+Catatan: nilai `.env` yang mengandung `#` atau `$` harus diberi tanda kutip ganda, kalau tidak password terpotong. Endpoint lama `/api/requests` dan `/api/documents` (formulir klien dan draf dokumen properti) sudah dihapus; tabelnya tidak disentuh sampai Anda menjalankan `cleanup:legacy`.
+
+## Deploy dan migrasi dari Agent_Properties
+
+Langkah lengkap mengganti nama GitHub, Vercel, dan Supabase ada di [MIGRASI.md](MIGRASI.md). Untuk sitemap, robots.txt, dan tag SEO, isi `SITE_URL` (opsional) saat build; di Vercel otomatis memakai domain produksi proyek.

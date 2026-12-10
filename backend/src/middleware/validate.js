@@ -80,36 +80,4 @@ const validateProduct = (req, res, next) => {
   next();
 };
 
-/**
- * Validasi document body
- */
-const validateDocument = (req, res, next) => {
-  const body = req.body;
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return res.status(400).json({ success: false, message: "Data dokumen tidak valid." });
-  }
-  const allowedKeys = new Set(["docType", "pihak1", "pihak2", "propertyAddress", "nominal"]);
-  if (Object.keys(body).some((key) => !allowedKeys.has(key))) {
-    return res.status(400).json({ success: false, message: "Ada kolom dokumen yang tidak dikenal." });
-  }
-  const { docType, pihak1, pihak2, propertyAddress, nominal } = body;
-  const errors = [];
-
-  if (!["sewa", "ppjb"].includes(docType))
-    errors.push("Jenis dokumen tidak valid");
-  if (typeof pihak1 !== "string" || pihak1.trim().length < 3 || pihak1.length > 120)
-    errors.push("Nama Pihak I harus 3–120 karakter");
-  if (typeof pihak2 !== "string" || pihak2.trim().length < 3 || pihak2.length > 120)
-    errors.push("Nama Pihak II harus 3–120 karakter");
-  if (typeof propertyAddress !== "string" || propertyAddress.trim().length < 10 || propertyAddress.length > 500)
-    errors.push("Alamat harus 10–500 karakter");
-  if (!Number.isSafeInteger(Number(nominal)) || Number(nominal) <= 0)
-    errors.push("Nominal harus angka positif");
-
-  if (errors.length > 0) {
-    return res.status(400).json({ success: false, message: errors.join("; ") });
-  }
-  next();
-};
-
-module.exports = { sanitizeBody, validateProduct, validateDocument };
+module.exports = { sanitizeBody, validateProduct };

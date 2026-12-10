@@ -1,10 +1,11 @@
 const { Pool } = require("pg");
 require("dotenv").config();
+const { buildSsl } = require("./dbSsl");
 
 const serverless = process.env.VERCEL === "1" || Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: true } : false,
+  ssl: buildSsl(),
   max: serverless ? 2 : 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000,

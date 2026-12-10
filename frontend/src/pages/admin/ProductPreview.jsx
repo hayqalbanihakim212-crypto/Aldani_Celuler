@@ -1,9 +1,9 @@
-import PropertyCard from "../../components/PropertyCard";
+import ProductCard from "../../components/ProductCard";
 
 export default function ProductPreview({ product }) {
   return (
     <div className="app-wrapper storefront admin-preview-store">
-      <PropertyCard item={product} preview />
+      <ProductCard item={product} preview />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import PropertyCard from "../components/PropertyCard";
+import ProductCard from "../components/ProductCard";
 import WhatsAppIcon from "../components/WhatsAppIcon";
 import { STORE, whatsappUrl } from "../config/store";
 import TrustSection from "../components/TrustSection";
@@ -116,7 +116,7 @@ export default function Katalog({ products, loading, loadError, onRefresh, onLoa
         ) : filtered.length ? (
           <>
             <div className="product-grid">
-              {filtered.map((item) => <PropertyCard key={item.id} item={item} />)}
+              {filtered.map((item) => <ProductCard key={item.id} item={item} />)}
             </div>
             {loadError && (
               <div className="lazy-load-error" role="alert">

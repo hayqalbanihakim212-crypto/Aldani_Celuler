@@ -103,7 +103,7 @@ const login = async (req, res) => {
     const token = jwt.sign(
       { id: user.id, username: user.username, role: user.role },
       JWT_SECRET,
-      { expiresIn: JWT_EXPIRY, issuer: "agent-property" },
+      { expiresIn: JWT_EXPIRY, issuer: "aldanicelluler" },
     );
 
     logSystemEvent({

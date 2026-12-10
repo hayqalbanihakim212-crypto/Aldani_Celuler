@@ -143,7 +143,7 @@ function ImageUploader({ images, onChange }) {
 }
 
 /* ── Form tambah/edit ────────────────────────────────────── */
-function PropertyForm({ editData, onSuccess, onCancel, token }) {
+function ProductForm({ editData, onSuccess, onCancel, token }) {
   const [form, setForm] = useState(() => buildForm(editData));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -474,7 +474,7 @@ export default function AdminProducts({ token }) {
 
       {showForm && (
         <div style={{ marginBottom: 28 }}>
-          <PropertyForm
+          <ProductForm
             editData={editData}
             token={token}
             onSuccess={handleSuccess}

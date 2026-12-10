@@ -28,7 +28,7 @@ const requireAuth = async (req, res, next) => {
   let payload;
   try {
     payload = jwt.verify(token, JWT_SECRET, {
-      issuer: "agent-property",
+      issuer: "aldanicelluler",
       algorithms: ["HS256"],
     });
   } catch (err) {

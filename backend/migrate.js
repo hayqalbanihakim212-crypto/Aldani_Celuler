@@ -1,10 +1,11 @@
 require("dotenv").config();
 const { Pool } = require("pg");
 const bcrypt = require("bcryptjs");
+const { buildSsl, sslHint } = require("./src/config/dbSsl");
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: true } : false,
+  ssl: buildSsl(),
   max: 1,
   connectionTimeoutMillis: 10000,
 });
@@ -47,50 +48,6 @@ const statements = [
       last_login TIMESTAMP,
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );`,
-  `CREATE TABLE IF NOT EXISTS documents (
-      id               SERIAL PRIMARY KEY,
-      doc_type         VARCHAR(50)  NOT NULL,
-      pihak1           VARCHAR(255) NOT NULL,
-      pihak2           VARCHAR(255) NOT NULL,
-      property_address TEXT         NOT NULL,
-      nominal          BIGINT       NOT NULL,
-      draft_text       TEXT         NOT NULL,
-      created_by       INTEGER REFERENCES users(id) ON DELETE SET NULL,
-      created_at       TIMESTAMP NOT NULL DEFAULT NOW()
-    );`,
-  `CREATE TABLE IF NOT EXISTS client_requests (
-      id            SERIAL PRIMARY KEY,
-      nama          VARCHAR(255) NOT NULL,
-      telepon       VARCHAR(50)  NOT NULL,
-      email         VARCHAR(255),
-      jenis_request VARCHAR(50)  NOT NULL,
-      pesan         TEXT         NOT NULL,
-      product_id    INTEGER REFERENCES products(id) ON DELETE SET NULL,
-      status        VARCHAR(50) NOT NULL DEFAULT 'baru',
-      catatan_admin TEXT,
-      created_at    TIMESTAMP NOT NULL DEFAULT NOW(),
-      updated_at    TIMESTAMP NOT NULL DEFAULT NOW()
-    );`,
-  `DO $$
-   BEGIN
-     IF EXISTS (
-       SELECT 1 FROM information_schema.columns
-       WHERE table_schema = current_schema() AND table_name = 'client_requests' AND column_name = 'property_id'
-     ) AND NOT EXISTS (
-       SELECT 1 FROM information_schema.columns
-       WHERE table_schema = current_schema() AND table_name = 'client_requests' AND column_name = 'product_id'
-     ) THEN
-       ALTER TABLE client_requests RENAME COLUMN property_id TO product_id;
-     ELSIF EXISTS (
-       SELECT 1 FROM information_schema.columns
-       WHERE table_schema = current_schema() AND table_name = 'client_requests' AND column_name = 'property_id'
-     ) AND EXISTS (
-       SELECT 1 FROM information_schema.columns
-       WHERE table_schema = current_schema() AND table_name = 'client_requests' AND column_name = 'product_id'
-     ) THEN
-       UPDATE client_requests SET product_id = COALESCE(product_id, property_id);
-     END IF;
-   END $$;`,
   `CREATE TABLE IF NOT EXISTS orders (
       id            BIGSERIAL PRIMARY KEY,
       order_code    VARCHAR(16) UNIQUE NOT NULL,
@@ -145,9 +102,6 @@ const statements = [
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(50) NOT NULL DEFAULT 'system_admin';`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login TIMESTAMP;`,
-  `ALTER TABLE documents ADD COLUMN IF NOT EXISTS created_by INTEGER REFERENCES users(id) ON DELETE SET NULL;`,
-  `ALTER TABLE client_requests ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT NOW();`,
-  `ALTER TABLE client_requests ADD COLUMN IF NOT EXISTS product_id INTEGER REFERENCES products(id) ON DELETE SET NULL;`,
   `ALTER TABLE orders ADD COLUMN IF NOT EXISTS product_id INTEGER REFERENCES products(id) ON DELETE SET NULL;`,
   `ALTER TABLE orders ADD COLUMN IF NOT EXISTS created_by INTEGER REFERENCES users(id) ON DELETE SET NULL;`,
   `ALTER TABLE orders ADD COLUMN IF NOT EXISTS updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL;`,
@@ -170,8 +124,6 @@ const statements = [
   // Index the real catalogue/filter/order paths; queries remain parameterized in controllers.
   `CREATE INDEX IF NOT EXISTS idx_products_storefront ON products(status_legal, type, price);`,
   `CREATE INDEX IF NOT EXISTS idx_products_created_at ON products(created_at DESC);`,
-  `CREATE INDEX IF NOT EXISTS idx_requests_status_created ON client_requests(status, created_at DESC);`,
-  `CREATE INDEX IF NOT EXISTS idx_requests_product_created ON client_requests(product_id, created_at DESC);`,
   `CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders(created_at DESC);`,
   `CREATE INDEX IF NOT EXISTS idx_orders_status_created ON orders(status, created_at DESC);`,
   `CREATE INDEX IF NOT EXISTS idx_orders_buyer_identity ON orders(buyer_identity_hash, created_at DESC);`,
@@ -251,6 +203,6 @@ async function run() {
 }
 
 run().catch((error) => {
-  console.error("Migrasi gagal:", error.message);
+  console.error("Migrasi gagal:", error.message + sslHint(error));
   process.exitCode = 1;
 });

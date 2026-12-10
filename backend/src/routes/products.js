@@ -10,7 +10,7 @@ const {
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { sanitizeBody, validateProduct } = require("../middleware/validate");
 
-// GET - publik (katalog properti bisa dilihat tanpa login)
+// GET - publik (katalog produk bisa dilihat tanpa login)
 router.get("/", getAllProducts);
 router.get("/:id", getProductById);
 

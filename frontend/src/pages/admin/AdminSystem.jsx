@@ -33,7 +33,7 @@ export default function AdminSystem({ token }) {
   const [error, setError] = useState("");
   const [paused, setPaused] = useState(false);
 
-  const refresh = useCallback(async (initial = false) => {
+  const refresh = useCallback(async () => {
     try {
       const filters = { limit: 80 };
       if (category !== "all") filters.category = category;
@@ -53,9 +53,9 @@ export default function AdminSystem({ token }) {
 
   useEffect(() => {
     setLoading(true);
-    refresh(true);
+    refresh();
     if (paused) return undefined;
-    const timer = window.setInterval(() => refresh(false), 5_000);
+    const timer = window.setInterval(() => refresh(), 5_000);
     return () => window.clearInterval(timer);
   }, [refresh, paused]);
 

@@ -1,1 +1,19 @@
-{"tenants": []}
+{
+  "tenants": [
+    {
+      "siteKey": "pk_live_67e80f8dcb7bf09e6b3bc626b42e0e4bc41c286bfcb76d11",
+      "name": "ALDANICELLULER",
+      "allowedOrigins": [
+        "http://localhost:5173"
+      ],
+      "modules": {
+        "waf": true,
+        "botChallenge": true,
+        "alwaysChallenge": true,
+        "require2fa": false
+      },
+      "passportTtlSec": 30,
+      "createdAt": "2026-12-10T13:25:54.440Z"
+    }
+  ]
+}
