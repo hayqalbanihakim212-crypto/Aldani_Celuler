@@ -1,4 +1,4 @@
-FROM rust:1.83-slim AS rust-builder
+FROM rust:1-slim AS rust-builder
 WORKDIR /build
 COPY core ./core
 RUN cd core && cargo build --release
