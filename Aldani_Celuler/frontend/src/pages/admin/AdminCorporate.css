@@ -1,0 +1,564 @@
+/* =====================================================================
+   TEMA KORPORAT ADMIN - ALDANI CELLULER
+   Satu bahasa desain dengan storefront (Corporate.css): foto Kota Medan
+   sebagai latar, card burgundi, garis emas di sisi atas, sudut tegas.
+   Dimuat PALING AKHIR di AdminApp agar menimpa AdminViews.css / App.css.
+   ===================================================================== */
+.admin-wrapper, .login-wrapper, .verify-screen {
+  --c-burgundy: #800020;
+  --c-deep: #5a0016;
+  --c-darker: #3f000f;
+  --c-gold: #c9a24b;
+  --c-gold-soft: #f0d79a;
+  --c-soft: #f1d3da;
+  --c-line: rgba(255, 255, 255, .14);
+  --c-radius: 10px;
+  --c-shadow: 0 14px 34px rgba(0, 0, 0, .38);
+  --c-card: var(--c-burgundy);
+  color-scheme: dark;
+}
+
+/* ---------- Latar foto Kota Medan ---------- */
+body.admin-bg { background: #14060b; color: #fff; }
+body.admin-bg::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(20, 6, 11, .78) 0%, rgba(20, 6, 11, .88) 55%, rgba(20, 6, 11, .94) 100%),
+    url("/bg-medan.jpg") center / cover no-repeat;
+}
+
+/* =====================================================================
+   LOGIN
+   ===================================================================== */
+.login-wrapper { background: transparent; padding: 24px; font-family: "DM Sans", "Segoe UI", sans-serif; }
+.login-shell {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); width: 100%; max-width: 900px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .14); border-radius: 14px; background: var(--c-burgundy);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .5), inset 0 2px 0 var(--c-gold);
+}
+.login-aside {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding: 34px 32px; overflow: hidden;
+  background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .12), transparent 58%), linear-gradient(150deg, #6a0019, #3f000f);
+  border-right: 1px solid rgba(255, 255, 255, .12);
+}
+.login-aside::before { content: ""; position: absolute; inset: 0; opacity: .08; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 16px 16px; pointer-events: none; }
+.login-aside > * { position: relative; }
+.login-aside .admin-login-brand { color: #fff; }
+.login-aside .admin-login-brand img { border-color: rgba(255, 255, 255, .3); }
+.login-aside .admin-login-brand small { color: var(--c-gold-soft); }
+.login-aside-copy h1 { margin: 0 0 10px; color: #fff; font: 800 26px/1.2 "Manrope", sans-serif; }
+.login-aside-copy h1 span { color: var(--c-gold-soft); }
+.login-aside-copy p { color: var(--c-soft); font-size: 12px; line-height: 1.6; }
+.login-aside-points { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.login-aside-points li { display: flex; align-items: center; gap: 10px; color: var(--c-soft); font-size: 11px; }
+.login-aside-points li::before { content: ""; flex: 0 0 auto; width: 18px; height: 3px; border-radius: 2px; background: var(--c-gold); }
+
+.login-wrapper .login-box.card {
+  max-width: none; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #fff;
+}
+.login-box { display: flex; flex-direction: column; justify-content: center; }
+.login-header { padding: 34px 34px 6px; border-bottom: 0; background: transparent; }
+.login-header .admin-login-brand { display: none; }
+.admin-login-title h2 { color: #fff; font: 800 22px/1.2 "Manrope", sans-serif; }
+.admin-login-title h2::before { content: ""; display: block; width: 34px; height: 3px; margin-bottom: 11px; border-radius: 2px; background: var(--c-gold); }
+.admin-login-title p { color: var(--c-soft); font-size: 12px; }
+.login-form { padding: 20px 34px 10px; }
+.login-form .form-group label { color: var(--c-gold-soft); font: 800 10px "Manrope", sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.login-form input {
+  min-height: 44px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 8px; background: rgba(0, 0, 0, .26); color: #fff; font: 500 13px "DM Sans", sans-serif;
+}
+.login-form input::placeholder { color: rgba(255, 255, 255, .5); }
+.login-form input:focus { border-color: var(--c-gold); outline: 0; box-shadow: 0 0 0 3px rgba(201, 162, 75, .28); }
+.password-field { position: relative; }
+.password-field input { padding-right: 62px; }
+.password-toggle {
+  position: absolute; top: 50%; right: 8px; padding: 5px 9px; border: 0; border-radius: 6px; background: rgba(255, 255, 255, .12);
+  color: var(--c-gold-soft); font: 700 10px "DM Sans", sans-serif; cursor: pointer; transform: translateY(-50%);
+}
+.password-toggle:hover { background: rgba(255, 255, 255, .2); }
+.login-caps { margin-top: 6px; color: var(--c-gold-soft); font-size: 10px; }
+.login-form .btn-primary { min-height: 44px; margin-top: 6px; }
+.login-form .btn-passkey { margin-top: 10px; }
+.login-footer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 34px 30px; text-align: left; }
+.login-footer a { color: var(--c-soft); font: 600 11px "DM Sans", sans-serif; }
+.login-footer a:hover { color: var(--c-gold-soft); }
+.login-footer small { color: rgba(255, 255, 255, .55); font-size: 10px; }
+.login-wrapper .alert-error { margin-bottom: 12px; border-radius: 8px; }
+
+/* Layar "akses belum tersedia" */
+.verify-screen { background: transparent; padding: 24px; }
+.admin-denied {
+  max-width: 420px; padding: 28px; border: 1px solid rgba(255, 255, 255, .14); border-radius: var(--c-radius); background: var(--c-burgundy);
+  box-shadow: var(--c-shadow), inset 0 2px 0 var(--c-gold); color: #fff; text-align: center;
+}
+.admin-denied h2 { margin-bottom: 8px; font: 800 18px "Manrope", sans-serif; }
+.admin-denied p { margin-bottom: 18px; color: var(--c-soft); font-size: 12px; line-height: 1.6; }
+
+/* =====================================================================
+   SHELL: sidebar + topbar
+   ===================================================================== */
+.admin-wrapper { background: transparent; color: #fff; font-family: "DM Sans", "Segoe UI", sans-serif; }
+.admin-sidebar {
+  position: sticky; top: 0; align-self: flex-start; width: 256px; height: 100vh; overflow-y: auto;
+  background: linear-gradient(180deg, rgba(90, 0, 22, .97), rgba(63, 0, 15, .98));
+  border-right: 1px solid rgba(255, 255, 255, .1); box-shadow: 6px 0 24px rgba(0, 0, 0, .35), inset -2px 0 0 rgba(201, 162, 75, .55);
+}
+.admin-wrapper .sidebar-brand { min-height: 0; padding: 22px 20px 18px 20px; border-bottom: 1px solid rgba(255, 255, 255, .12); }
+.sidebar-brand-row { display: flex; align-items: center; gap: 12px; }
+.admin-wrapper .sidebar-logo { position: static; width: 42px; height: 42px; flex: 0 0 auto; border: 1px solid rgba(255, 255, 255, .3); border-radius: 10px; }
+.sidebar-brand-text { display: grid; gap: 2px; min-width: 0; }
+.admin-wrapper .sidebar-brand-title { margin: 0; color: #fff; font: 800 13px "Manrope", sans-serif; letter-spacing: .03em; }
+.admin-wrapper .sidebar-brand-sub { color: var(--c-gold-soft); font: 700 9px "Manrope", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.sidebar-user { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 10px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 8px; background: rgba(0, 0, 0, .22); }
+.sidebar-avatar { display: grid; flex: 0 0 auto; width: 32px; height: 32px; place-items: center; border-radius: 50%; background: var(--c-gold); color: #3a0010; font: 800 13px "Manrope", sans-serif; text-transform: uppercase; }
+.sidebar-user-text { display: grid; min-width: 0; gap: 2px; }
+.sidebar-user-text strong { overflow: hidden; color: #fff; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-user-text small { color: var(--c-soft); font-size: 10px; }
+.sidebar-section-label { padding: 16px 20px 6px; color: rgba(255, 255, 255, .5); font: 800 9px "Manrope", sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+.admin-wrapper .sidebar-nav { padding: 4px 0 12px; }
+.admin-wrapper .sidebar-btn {
+  display: flex; align-items: center; gap: 12px; width: calc(100% - 16px); margin: 2px 8px; padding: 11px 12px;
+  border: 1px solid transparent; border-left: 3px solid transparent; border-radius: 8px; color: var(--c-soft); font: 600 13px "DM Sans", sans-serif;
+}
+.admin-wrapper .sidebar-btn svg { flex: 0 0 auto; width: 18px; height: 18px; opacity: .85; }
+.admin-wrapper .sidebar-btn:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.admin-wrapper .sidebar-btn.active { border-color: rgba(240, 215, 154, .3); border-left-color: var(--c-gold); background: rgba(201, 162, 75, .18); color: #fff; font-weight: 700; }
+.admin-wrapper .sidebar-btn.active svg { color: var(--c-gold-soft); opacity: 1; }
+.admin-wrapper .sidebar-footer { margin-top: auto; padding: 16px 20px 20px; border-top: 1px solid rgba(255, 255, 255, .12); }
+.admin-wrapper .sidebar-link { color: var(--c-soft); font-size: 12px; }
+.admin-wrapper .sidebar-link:hover { color: var(--c-gold-soft); }
+.admin-wrapper .sidebar-logout { border: 1px solid rgba(255, 255, 255, .28); border-radius: 8px; background: rgba(255, 255, 255, .06); color: #fff; font-weight: 600; }
+.admin-wrapper .sidebar-logout:hover { border-color: #ff9d9d; background: rgba(220, 60, 60, .22); color: #ffd0d0; }
+
+.admin-wrapper .admin-main { background: transparent; padding: 0 32px 40px; }
+.admin-topbar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  margin: 0 -32px 24px; padding: 14px 32px; border-bottom: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(20, 6, 11, .72); backdrop-filter: blur(10px);
+}
+.admin-crumbs { display: flex; align-items: center; gap: 8px; color: rgba(255, 255, 255, .62); font-size: 11px; }
+.admin-crumbs strong { color: #fff; font: 800 12px "Manrope", sans-serif; }
+.admin-crumbs i { color: var(--c-gold); font-style: normal; }
+.admin-topbar-meta { display: flex; align-items: center; gap: 14px; color: var(--c-soft); font-size: 11px; }
+.admin-role-badge { padding: 4px 10px; border: 1px solid rgba(240, 215, 154, .45); border-radius: 999px; background: rgba(201, 162, 75, .16); color: var(--c-gold-soft); font: 800 9px "Manrope", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+
+/* ---------- Header halaman ---------- */
+.admin-wrapper .admin-page-header { border-bottom: 1px solid rgba(255, 255, 255, .16); }
+.admin-wrapper .admin-page-header h2 { color: #fff; font: 800 24px "Manrope", sans-serif; }
+.admin-wrapper .admin-page-header h2::before { content: ""; display: block; width: 34px; height: 3px; margin-bottom: 9px; border-radius: 2px; background: var(--c-gold); }
+.admin-wrapper .subtitle, .admin-wrapper .admin-muted, .admin-wrapper .text-muted, .admin-wrapper .loading-text { color: var(--c-soft); }
+.admin-wrapper .admin-eyebrow { color: var(--c-gold-soft); }
+
+/* =====================================================================
+   CARD KORPORAT (semua panel)
+   ===================================================================== */
+.admin-wrapper .insight-panel, .admin-wrapper .system-panel, .admin-wrapper .insight-metric, .admin-wrapper .system-state-card,
+.admin-wrapper .page-form.card, .admin-wrapper .settings-card, .admin-wrapper .table-wrap, .admin-wrapper .admin-product-preview,
+.admin-wrapper .stat-card, .admin-wrapper .credibility-panel {
+  border: 1px solid rgba(255, 255, 255, .14); border-radius: var(--c-radius); background: var(--c-card); color: #fff;
+  box-shadow: var(--c-shadow), inset 0 2px 0 var(--c-gold);
+}
+.admin-wrapper .insight-metric { border-top: 1px solid rgba(255, 255, 255, .14); }
+.admin-wrapper .insight-metric > span { color: var(--c-soft); font-size: 11px; }
+.admin-wrapper .insight-metric > strong { color: #ffd48a; }
+.admin-wrapper .insight-metric > small { color: rgba(255, 255, 255, .6); font-size: 10px; }
+.admin-wrapper .metric-mint { box-shadow: var(--c-shadow), inset 0 2px 0 #7fe0b8; }
+.admin-wrapper .metric-gold { box-shadow: var(--c-shadow), inset 0 2px 0 var(--c-gold-soft); }
+.admin-wrapper .metric-lilac { box-shadow: var(--c-shadow), inset 0 2px 0 #c9b8f0; }
+.admin-wrapper .insight-panel-heading h3, .admin-wrapper .settings-card-header h4, .admin-wrapper .flow-node strong,
+.admin-wrapper .system-state-card > strong, .admin-wrapper .admin-preview-heading strong { color: #fff; }
+.admin-wrapper .insight-panel-heading p, .admin-wrapper .admin-preview-heading span, .admin-wrapper .system-state-card > span,
+.admin-wrapper .flow-node small, .admin-wrapper .chart-key, .admin-wrapper .system-live-controls, .admin-wrapper .credibility-note,
+.admin-wrapper .log-taxonomy li, .admin-wrapper .stat-label { color: var(--c-soft); }
+.admin-wrapper .log-taxonomy li b { color: var(--c-gold-soft); }
+.admin-wrapper .chart-key i { background: var(--c-gold); }
+.admin-wrapper .stat-num { color: #fff; }
+.admin-wrapper .stat-card { border-top: 1px solid rgba(255, 255, 255, .14); }
+
+/* Grafik */
+.admin-wrapper .sales-chart { border-bottom-color: rgba(255, 255, 255, .18); }
+.admin-wrapper .sales-chart-bar { background: linear-gradient(180deg, var(--c-gold-soft), var(--c-gold)); }
+.admin-wrapper .sales-chart-column small { color: var(--c-soft); font-size: 9px; }
+.admin-wrapper .credibility-score { color: var(--c-gold-soft); }
+.admin-wrapper .credibility-score span { color: var(--c-soft); }
+.admin-wrapper .credibility-stats div, .admin-wrapper .flow-node, .admin-wrapper .moderation-card { border: 1px solid rgba(255, 255, 255, .14); background: rgba(0, 0, 0, .22); }
+.admin-wrapper .credibility-stats strong { color: #fff; }
+.admin-wrapper .credibility-stats span { color: var(--c-soft); font-size: 9px; }
+.admin-wrapper .flow-arrow { color: var(--c-gold); }
+.admin-wrapper .flow-node-offline { border-color: #ff9d9d; background: rgba(220, 60, 60, .2); }
+
+/* Produk teratas */
+.admin-wrapper .top-product-row { border-bottom-color: rgba(255, 255, 255, .12); }
+.admin-wrapper .top-product-rank { color: var(--c-gold); }
+.admin-wrapper .top-product-row strong { color: #fff; font-size: 12px; }
+.admin-wrapper .top-product-row span:not(.top-product-rank) { color: var(--c-soft); font-size: 10px; }
+.admin-wrapper .top-product-row b { color: #7fe0b8; font-size: 11px; }
+
+/* Status sistem */
+.admin-wrapper .system-state::before { background: rgba(255, 255, 255, .4); }
+.admin-wrapper .state-online::before { background: #5fe0aa; box-shadow: 0 0 0 3px rgba(95, 224, 170, .25); }
+.admin-wrapper .state-offline::before { background: #ff8a80; box-shadow: 0 0 0 3px rgba(255, 138, 128, .25); }
+.admin-wrapper .state-degraded::before { background: #ffd27a; box-shadow: 0 0 0 3px rgba(255, 210, 122, .25); }
+.admin-wrapper .system-live-dot { background: #5fe0aa; box-shadow: 0 0 0 4px rgba(95, 224, 170, .22); }
+.admin-wrapper .system-live-dot.paused { background: #ffd27a; box-shadow: 0 0 0 4px rgba(255, 210, 122, .22); }
+.admin-wrapper .event-distribution-row > span { color: var(--c-soft); font-size: 10px; }
+.admin-wrapper .event-distribution-row > strong { color: #fff; }
+.admin-wrapper .event-bar-track { background: rgba(0, 0, 0, .3); }
+.admin-wrapper .event-bar { background: var(--c-gold); }
+.admin-wrapper .event-bar-security { background: #ffb366; }
+.admin-wrapper .event-bar-transmission { background: #8ecdf0; }
+.admin-wrapper .event-bar-forensic { background: #7fe0b8; }
+.admin-wrapper .event-bar-diagnostic { background: #c9b8f0; }
+
+/* Terminal log */
+.admin-wrapper .terminal-panel { border-color: rgba(201, 162, 75, .4); background: #1c0008; box-shadow: var(--c-shadow), inset 0 2px 0 var(--c-gold); }
+.admin-wrapper .terminal-heading, .admin-wrapper .terminal-toolbar { border-bottom-color: rgba(255, 255, 255, .12); color: #fff; }
+.admin-wrapper .terminal-heading small { color: var(--c-soft); }
+.admin-wrapper .terminal-heading button, .admin-wrapper .terminal-search { border: 1px solid rgba(255, 255, 255, .26); background: rgba(255, 255, 255, .08); color: #fff; }
+.admin-wrapper .terminal-search::placeholder { color: rgba(255, 255, 255, .5); }
+.admin-wrapper .terminal-search:focus { border-color: var(--c-gold); outline: 0; }
+.admin-wrapper .terminal-toolbar button { color: var(--c-soft); }
+.admin-wrapper .terminal-toolbar button.active { border-color: var(--c-gold); background: rgba(201, 162, 75, .22); color: #fff; }
+.admin-wrapper .terminal-log { color: #f4e3e7; }
+.admin-wrapper .terminal-event { border-bottom-color: rgba(255, 255, 255, .1); }
+.admin-wrapper .terminal-event time, .admin-wrapper .terminal-event small { color: rgba(255, 255, 255, .55); }
+.admin-wrapper .terminal-event b { color: #fff; }
+.admin-wrapper .terminal-message { color: var(--c-soft); }
+.admin-wrapper .terminal-category { color: #8ecdf0; }
+.admin-wrapper .category-security { color: #ffb366; }
+.admin-wrapper .category-forensic { color: #7fe0b8; }
+.admin-wrapper .category-diagnostic { color: #c9b8f0; }
+.admin-wrapper .terminal-empty { color: var(--c-soft); }
+
+/* =====================================================================
+   TABEL
+   ===================================================================== */
+.admin-wrapper .table-wrap { background: var(--c-card); }
+.admin-wrapper .req-table thead, .admin-wrapper .insight-table thead { background: rgba(0, 0, 0, .28); }
+.admin-wrapper table th { border-bottom: 1px solid rgba(240, 215, 154, .35); background: rgba(0, 0, 0, .28); color: var(--c-gold-soft); font: 800 10px "Manrope", sans-serif; letter-spacing: .1em; }
+.admin-wrapper table td { border-bottom: 1px solid rgba(255, 255, 255, .1); color: #fff; font-size: 12px; }
+.admin-wrapper .req-row:hover td, .admin-wrapper .insight-table tbody tr:hover td { background: rgba(255, 255, 255, .06); }
+.admin-wrapper .req-row-open td { background: rgba(201, 162, 75, .16); }
+.admin-wrapper .req-detail-row td { background: rgba(0, 0, 0, .26); border-bottom: 2px solid rgba(201, 162, 75, .4); }
+.admin-wrapper .req-nama { color: #fff; }
+.admin-wrapper .req-telepon, .admin-wrapper .req-date { color: var(--c-soft); }
+.admin-wrapper .req-detail-pesan, .admin-wrapper .req-detail-catatan { color: #fff; }
+.admin-wrapper .req-detail-pesan strong, .admin-wrapper .req-detail-catatan strong, .admin-wrapper .status-update-group label { color: var(--c-gold-soft); }
+.admin-wrapper .btn-toggle { color: var(--c-soft); }
+.admin-wrapper .order-code { background: rgba(0, 0, 0, .3); color: var(--c-gold-soft); }
+.admin-wrapper .table-thumb { border-color: rgba(255, 255, 255, .24); }
+.admin-wrapper .table-thumb-empty { background: rgba(0, 0, 0, .28); color: rgba(255, 255, 255, .5); }
+.admin-wrapper .empty-state { color: var(--c-soft); }
+.admin-wrapper .empty-state p { color: #fff; }
+
+/* Lencana status */
+.admin-wrapper .status-badge, .admin-wrapper .jenis-badge, .admin-wrapper .order-stage { border-radius: 999px; }
+.admin-wrapper .status-baru, .admin-wrapper .order-stage { border-color: rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .12); color: #fff; }
+.admin-wrapper .status-diproses, .admin-wrapper .stage-contacted { border-color: rgba(240, 215, 154, .5); background: rgba(201, 162, 75, .22); color: var(--c-gold-soft); }
+.admin-wrapper .status-selesai, .admin-wrapper .stage-paid, .admin-wrapper .stage-completed { border-color: rgba(127, 224, 184, .5); background: rgba(46, 160, 110, .24); color: #bff0dc; }
+.admin-wrapper .status-ditolak, .admin-wrapper .stage-cancelled { border-color: rgba(255, 157, 157, .5); background: rgba(220, 60, 60, .24); color: #ffc4c4; }
+.admin-wrapper .jenis-badge { border-color: rgba(255, 255, 255, .24); background: rgba(255, 255, 255, .1); color: var(--c-soft); }
+.admin-wrapper .moderation-count { background: rgba(201, 162, 75, .22); color: var(--c-gold-soft); }
+
+/* =====================================================================
+   FORM, INPUT, TOMBOL
+   ===================================================================== */
+.admin-wrapper .form-header { border-bottom: 1px solid rgba(255, 255, 255, .14); background: rgba(0, 0, 0, .22); }
+.admin-wrapper .form-header h2 { color: #fff; font-family: "Manrope", sans-serif; }
+.admin-wrapper .form-header .subtitle { color: var(--c-soft); }
+.admin-wrapper .page-form { border-top: 1px solid rgba(255, 255, 255, .14); }
+.admin-wrapper .form-actions { border-top: 1px solid rgba(255, 255, 255, .14); background: rgba(0, 0, 0, .2); }
+.admin-wrapper .form-group label, .admin-wrapper .form-label { color: var(--c-gold-soft); }
+.admin-wrapper .required { color: #ffb3b3; }
+.admin-wrapper .form-hint, .admin-wrapper .form-hint-inline { color: var(--c-soft); }
+.admin-wrapper input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .admin-wrapper select, .admin-wrapper textarea,
+.admin-wrapper .filter-select, .admin-wrapper .search-input {
+  border: 1px solid rgba(255, 255, 255, .24); border-radius: 8px; background: rgba(0, 0, 0, .28); color: #fff;
+}
+.admin-wrapper select option { background: #5a0016; color: #fff; }
+.admin-wrapper input::placeholder, .admin-wrapper textarea::placeholder { color: rgba(255, 255, 255, .5); font-style: normal; }
+.admin-wrapper input:focus, .admin-wrapper select:focus, .admin-wrapper textarea:focus, .admin-wrapper .filter-select:focus {
+  border-color: var(--c-gold); outline: 0; box-shadow: 0 0 0 3px rgba(201, 162, 75, .28);
+}
+.admin-wrapper .order-update select, .admin-wrapper .status-update-group select { border-radius: 6px; }
+
+.admin-wrapper .btn-primary, .admin-wrapper .btn-primary-sm, .login-wrapper .btn-primary {
+  border: 1px solid var(--c-gold); border-radius: 8px; background: var(--c-gold); color: #3a0010; font-family: "DM Sans", sans-serif;
+}
+.admin-wrapper .btn-primary:hover:not(:disabled), .admin-wrapper .btn-primary-sm:hover, .login-wrapper .btn-primary:hover:not(:disabled) {
+  background: #dcb862; border-color: #dcb862; box-shadow: 0 6px 16px rgba(0, 0, 0, .3);
+}
+.admin-wrapper .btn-secondary, .admin-wrapper .btn-refresh, .admin-wrapper .admin-refresh-button, .admin-wrapper .btn-edit-sm,
+.login-wrapper .btn-passkey, .admin-wrapper .wa-tab, .admin-wrapper .terminal-heading button {
+  border: 1px solid rgba(255, 255, 255, .28); border-radius: 8px; background: rgba(255, 255, 255, .08); color: #fff;
+}
+.admin-wrapper .btn-secondary:hover, .admin-wrapper .btn-refresh:hover, .admin-wrapper .admin-refresh-button:hover, .admin-wrapper .btn-edit-sm:hover,
+.login-wrapper .btn-passkey:hover:not(:disabled), .admin-wrapper .wa-tab:hover {
+  border-color: var(--c-gold); background: rgba(255, 255, 255, .12); color: var(--c-gold-soft);
+}
+.admin-wrapper .wa-tab.active { border-color: var(--c-gold); background: var(--c-gold); color: #3a0010; }
+.admin-wrapper .btn-delete-sm { border: 1px solid rgba(255, 157, 157, .7); border-radius: 8px; background: transparent; color: #ffc4c4; }
+.admin-wrapper .btn-delete-sm:hover { background: rgba(220, 60, 60, .4); color: #fff; }
+.admin-wrapper .order-update button { background: rgba(201, 162, 75, .24); color: var(--c-gold-soft); }
+.admin-wrapper .moderation-actions button { background: rgba(46, 160, 110, .28); color: #bff0dc; }
+.admin-wrapper .moderation-actions .moderation-reject { background: rgba(220, 60, 60, .28); color: #ffc4c4; }
+.admin-wrapper button:focus-visible, .admin-wrapper a:focus-visible, .login-wrapper button:focus-visible, .login-wrapper a:focus-visible { outline: 3px solid var(--c-gold-soft); outline-offset: 2px; }
+
+/* Unggah gambar */
+.admin-wrapper .image-thumb-wrap { border-color: rgba(255, 255, 255, .24); background: rgba(0, 0, 0, .28); }
+.admin-wrapper .upload-btn { border: 2px dashed rgba(240, 215, 154, .5); border-radius: 8px; background: rgba(0, 0, 0, .2); color: var(--c-soft); }
+.admin-wrapper .upload-btn:hover { border-color: var(--c-gold); background: rgba(201, 162, 75, .16); color: #fff; }
+.admin-wrapper .banner-admin-thumb { border-color: rgba(255, 255, 255, .24); background: rgba(0, 0, 0, .28); }
+
+/* Pengaturan akun */
+.admin-wrapper .settings-card { border-top: 1px solid rgba(255, 255, 255, .14); }
+.admin-wrapper .settings-card-header { border-bottom: 1px solid rgba(255, 255, 255, .14); background: rgba(0, 0, 0, .2); }
+.admin-wrapper .settings-card-header h4 { font-family: "Manrope", sans-serif; }
+.admin-wrapper .info-row { border-bottom-color: rgba(255, 255, 255, .1); }
+.admin-wrapper .info-label { color: var(--c-soft); }
+.admin-wrapper .info-value { color: #fff; }
+.admin-wrapper .wa-target { border-color: rgba(127, 224, 184, .4); background: rgba(46, 160, 110, .18); }
+.admin-wrapper .wa-target-label { color: var(--c-soft); }
+.admin-wrapper .wa-target-name { color: #fff; }
+.admin-wrapper .wa-target-phone { color: #bff0dc; }
+
+/* =====================================================================
+   NOTIFIKASI, DIALOG, LOADER
+   ===================================================================== */
+.admin-wrapper .alert-error, .admin-wrapper .admin-error-panel, .admin-wrapper .admin-inline-error {
+  border: 1px solid rgba(255, 157, 157, .55); border-radius: 8px; background: rgba(0, 0, 0, .3); color: #ffd0d0;
+}
+.admin-wrapper .alert-success { border: 1px solid rgba(127, 224, 184, .5); border-radius: 8px; background: rgba(46, 160, 110, .22); color: #bff0dc; }
+.admin-wrapper .admin-error-panel button, .admin-wrapper .admin-inline-error button { border: 1px solid rgba(240, 215, 154, .5); background: rgba(201, 162, 75, .2); color: var(--c-gold-soft); }
+.admin-wrapper .admin-loading-state { color: var(--c-soft); }
+.admin-wrapper .admin-loader { border-color: rgba(255, 255, 255, .2); border-top-color: var(--c-gold); }
+
+.admin-wrapper .modal-overlay { background: rgba(20, 6, 11, .78); backdrop-filter: blur(4px); }
+.admin-wrapper .modal-box { border: 1px solid rgba(255, 255, 255, .16); border-top: 1px solid rgba(255, 255, 255, .16); border-radius: var(--c-radius); background: var(--c-burgundy); box-shadow: 0 24px 60px rgba(0, 0, 0, .55), inset 0 2px 0 var(--c-gold); color: #fff; }
+.admin-wrapper .modal-header { border-bottom-color: rgba(255, 255, 255, .14); }
+.admin-wrapper .modal-header h3 { color: #fff; font-family: "Manrope", sans-serif; }
+.admin-wrapper .modal-close { color: var(--c-soft); }
+.admin-wrapper .modal-footer { border-top-color: rgba(255, 255, 255, .14); background: rgba(0, 0, 0, .2); }
+
+/* Preview kartu produk memakai gaya storefront (Corporate.css) */
+.admin-wrapper .admin-product-preview { background: var(--c-deep); }
+.admin-wrapper .admin-preview-store { background: transparent; }
+
+/* =====================================================================
+   RESPONSIF
+   ===================================================================== */
+@media (max-width: 960px) {
+  .admin-wrapper .admin-sidebar { position: relative; width: 100%; height: auto; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+  .admin-wrapper .admin-main { padding: 0 16px 28px; }
+  .admin-topbar { position: static; margin: 0 -16px 18px; padding: 12px 16px; }
+  .sidebar-section-label, .sidebar-user { display: none; }
+}
+@media (max-width: 760px) {
+  .login-shell { grid-template-columns: 1fr; max-width: 440px; }
+  .login-aside { display: none; }
+  .login-header { padding: 28px 24px 4px; }
+  .login-header .admin-login-brand { display: inline-flex; margin-bottom: 18px; color: #fff; }
+  .login-header .admin-login-brand img { width: 40px; height: 40px; border-radius: 10px; background: #fff; object-fit: contain; }
+  .login-header .admin-login-brand small { color: var(--c-gold-soft); }
+  .login-form, .login-footer { padding-left: 24px; padding-right: 24px; }
+}
+@media (max-width: 680px) {
+  .admin-wrapper .sidebar-brand { padding: 14px 16px 10px; }
+  .admin-wrapper .sidebar-btn { width: auto; margin: 0; border-bottom: 2px solid transparent; border-left-width: 1px; }
+  .admin-wrapper .sidebar-btn.active { border-bottom-color: var(--c-gold); }
+  .admin-wrapper .sidebar-footer { padding: 10px 16px; }
+  .admin-topbar-meta .admin-date { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-wrapper *, .login-wrapper * { transition: none !important; animation-duration: 1.5s !important; }
+}
+
+/* =====================================================================
+   PENYELARASAN SURFACE, BANNER FORM, & KELOLA PESANAN / ULASAN
+   ===================================================================== */
+.admin-wrapper .insight-panel,
+.admin-wrapper .system-panel,
+.admin-wrapper .insight-metric,
+.admin-wrapper .system-state-card,
+.admin-wrapper .page-form.card,
+.admin-wrapper .settings-card,
+.admin-wrapper .table-wrap,
+.admin-wrapper .admin-product-preview,
+.admin-wrapper .stat-card,
+.admin-wrapper .credibility-panel {
+  background: linear-gradient(155deg, rgba(102, 5, 30, .92), rgba(58, 0, 15, .95));
+  backdrop-filter: blur(8px);
+}
+.admin-wrapper .page-form.card {
+  width: 100%;
+  max-width: 820px;
+  margin: 0;
+}
+.admin-wrapper .insight-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.admin-wrapper .insight-panel-head h3 {
+  margin: 0;
+  color: #fff;
+  font: 800 15px "Manrope", sans-serif;
+}
+.admin-wrapper .admin-orders-toolbar {
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+.admin-wrapper .admin-orders-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-wrapper .admin-chip-btn {
+  min-height: 34px;
+  padding: 6px 13px;
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .24);
+  color: var(--c-soft);
+  font: 700 11px "DM Sans", sans-serif;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.admin-wrapper .admin-chip-btn:hover {
+  border-color: var(--c-gold);
+  color: #fff;
+}
+.admin-wrapper .admin-chip-btn.active {
+  border-color: var(--c-gold);
+  background: var(--c-gold);
+  color: #3a0010;
+}
+.admin-wrapper .admin-orders-search {
+  flex: 1 1 240px;
+  max-width: 340px;
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+.admin-wrapper .insight-list {
+  display: grid;
+  gap: 10px;
+}
+.admin-wrapper .insight-order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, .22);
+}
+.admin-wrapper .insight-order-row strong {
+  display: block;
+  color: #fff;
+  font-size: 13px;
+}
+.admin-wrapper .insight-order-row small {
+  color: var(--c-soft);
+  font-size: 11px;
+}
+.admin-wrapper .insight-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .24);
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+  font: 700 10px "Manrope", sans-serif;
+}
+.admin-wrapper .insight-pill.status-paid,
+.admin-wrapper .insight-pill.status-completed {
+  border-color: rgba(127, 224, 184, .5);
+  background: rgba(46, 160, 110, .24);
+  color: #bff0dc;
+}
+.admin-wrapper .insight-pill.status-contacted {
+  border-color: rgba(240, 215, 154, .5);
+  background: rgba(201, 162, 75, .22);
+  color: var(--c-gold-soft);
+}
+.admin-wrapper .insight-pill.status-cancelled {
+  border-color: rgba(255, 157, 157, .5);
+  background: rgba(220, 60, 60, .24);
+  color: #ffc4c4;
+}
+.admin-wrapper .insight-empty {
+  padding: 18px 0 6px;
+  color: var(--c-soft);
+  font-size: 12px;
+}
+
+/* =====================================================================
+   PERAPIAN FORM BANNER IKLAN (JARAK HEADER & INPUT PROPORSIONAL)
+   ===================================================================== */
+.admin-wrapper .page-form.card {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0;
+  padding-bottom: 24px;
+}
+.admin-wrapper .page-form.card .form-header {
+  padding: 22px 28px 18px;
+}
+.admin-wrapper .banner-admin-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  max-width: none;
+  padding: 24px 28px 16px;
+  margin-bottom: 0;
+}
+.admin-wrapper .banner-admin-form .form-group {
+  margin-bottom: 0;
+}
+.admin-wrapper .banner-admin-form .upload-btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-width: 280px;
+  margin-top: 4px;
+  padding: 12px 20px;
+}
+.admin-wrapper .page-form.card > .alert-error,
+.admin-wrapper .page-form.card > .alert-success {
+  margin: 12px 28px 0;
+}
+.admin-wrapper .page-form.card > .empty-state {
+  margin: 16px 28px 0;
+  padding: 28px 20px;
+  border: 1px dashed rgba(255, 255, 255, .18);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .18);
+}
+.admin-wrapper .page-form.card > .table-wrap {
+  margin: 16px 28px 0;
+}
+@media (max-width: 720px) {
+  .admin-wrapper .page-form.card .form-header,
+  .admin-wrapper .banner-admin-form {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .admin-wrapper .banner-admin-form {
+    grid-template-columns: 1fr;
+  }
+  .admin-wrapper .banner-admin-form .upload-btn {
+    width: 100%;
+    min-width: 0;
+  }
+  .admin-wrapper .page-form.card > .alert-error,
+  .admin-wrapper .page-form.card > .alert-success,
+  .admin-wrapper .page-form.card > .empty-state,
+  .admin-wrapper .page-form.card > .table-wrap {
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+}
