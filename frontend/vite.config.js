@@ -142,17 +142,15 @@ export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const siteUrl = resolveSiteUrl(env);
 
-  // Fail clearly instead of silently starting the storefront without qX.
-  const qxGateUrl = env.VITE_QX_GATE_URL || process.env.VITE_QX_GATE_URL || "";
-  const qxSiteKey = env.VITE_QX_SITE_KEY || process.env.VITE_QX_SITE_KEY || "";
+  const qxGateUrl = (env.VITE_QX_GATE_URL || process.env.VITE_QX_GATE_URL || "").trim();
+  const qxSiteKey = (env.VITE_QX_SITE_KEY || process.env.VITE_QX_SITE_KEY || "").trim();
 
-  if (!qxSiteKey.trim()) {
-    throw new Error(
-      "QX belum aktif di frontend: tambahkan VITE_QX_SITE_KEY ke frontend/.env. Ambil siteKey tenant ALDANICELLULER dari Backend_Security/api/data/tenants.json."
-    );
+  const qxOrigins = [];
+  if (qxGateUrl && qxSiteKey) {
+    qxOrigins.push(resolveQxOrigin(qxGateUrl));
+  } else {
+    console.warn("[VITE] VITE_QX_GATE_URL / VITE_QX_SITE_KEY belum diisi; build dilanjutkan tanpa qX Gate.");
   }
-
-  const qxOrigin = resolveQxOrigin(qxGateUrl);
 
   return {
     base: "/",
@@ -163,7 +161,7 @@ export default defineConfig(({ mode, command }) => {
         },
       }),
       // Permit qX SDK loading and qX Gate API requests in the production CSP.
-      seoPlugin(siteUrl, command === "build", [qxOrigin]),
+      seoPlugin(siteUrl, command === "build", qxOrigins),
     ],
     server: {
       proxy: {
