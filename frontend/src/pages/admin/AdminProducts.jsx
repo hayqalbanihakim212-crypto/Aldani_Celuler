@@ -236,6 +236,7 @@ function ProductForm({ editData, onSuccess, onCancel, token }) {
               <option value="iPhone">iPhone</option>
               <option value="Tablet">Tablet</option>
               <option value="Aksesori">Aksesori</option>
+              <option value="Sparepart">Sparepart</option>
             </select>
           </FormGroup>
           <FormGroup label="Kondisi Produk">

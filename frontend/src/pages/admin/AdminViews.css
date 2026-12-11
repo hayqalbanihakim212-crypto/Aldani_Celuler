@@ -233,3 +233,147 @@
   .sidebar-btn.active { border-bottom-color: #8bd6e6; }
   .sidebar-footer { flex-direction: row; align-items: center; justify-content: space-between; padding: 10px 16px; }
 }
+
+/* Responsive UI/UX enhancements for Admin & System Operations */
+.system-live-badge { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.terminal-heading-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.terminal-search {
+  min-width: 170px;
+  padding: 5px 9px;
+  border: 1px solid #365565;
+  border-radius: 6px;
+  background: #143042;
+  color: #e2eff3;
+  font: 10px "DM Sans", sans-serif;
+}
+.terminal-search::placeholder { color: #7e9ca6; }
+.terminal-search:focus { outline: 2px solid #63b5c4; border-color: #63b5c4; }
+.admin-wrapper .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.admin-inline-error { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+@media (max-width: 960px) {
+  .admin-wrapper { display: flex; flex-direction: column; }
+  .admin-sidebar { width: 100%; }
+  .admin-main { padding: 18px 16px 28px; width: 100%; }
+  .admin-page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .settings-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 680px) {
+  .admin-sidebar { width: 100%; }
+  .sidebar-nav { scrollbar-width: none; }
+  .sidebar-nav::-webkit-scrollbar { display: none; }
+  .admin-main { padding: 14px 12px 24px; width: 100%; }
+  .admin-page-header h2 { font-size: 20px; }
+  .terminal-heading { flex-direction: column; align-items: stretch; }
+  .terminal-heading-actions { width: 100%; justify-content: space-between; }
+  .terminal-search { flex: 1 1 140px; min-width: 0; }
+  .terminal-event {
+    grid-template-columns: auto 1fr;
+    gap: 5px 10px;
+    padding: 9px 4px;
+  }
+  .terminal-event time { grid-column: 1; }
+  .terminal-category { grid-column: 2; grid-row: 1; justify-self: start; }
+  .terminal-event b { grid-column: 1 / -1; font-size: 10px; }
+  .terminal-message { grid-column: 1 / -1; font-size: 10px; line-height: 1.45; }
+  .terminal-event small { grid-column: 1 / -1; opacity: .85; }
+  .admin-refresh-button,
+  .order-update button,
+  .moderation-actions button { min-height: 36px; padding: 7px 12px; }
+}
+
+/* Black / Dark Mode Theme for Admin Console */
+.sidebar-theme-toggle {
+  padding: 7px 10px;
+  border: 1px solid #ffffff30;
+  border-radius: 8px;
+  background: #ffffff10;
+  color: #e4f0f5;
+  font: 700 11px "DM Sans", sans-serif;
+  cursor: pointer;
+  text-align: center;
+  transition: background .15s, border-color .15s;
+}
+.sidebar-theme-toggle:hover { background: #ffffff1d; border-color: #8bd6e6; }
+
+.admin-wrapper.theme-dark { background: #06080b; color: #e2ebf2; }
+.admin-wrapper.theme-dark .admin-sidebar {
+  background: linear-gradient(180deg, #0b1016, #070a0e);
+  border-right: 1px solid #1a232e;
+  box-shadow: none;
+}
+.admin-wrapper.theme-dark .sidebar-brand,
+.admin-wrapper.theme-dark .sidebar-footer { border-color: #1a232e; }
+.admin-wrapper.theme-dark .sidebar-btn { color: #9fb2c2; }
+.admin-wrapper.theme-dark .sidebar-btn:hover { background: #141c26; color: #fff; }
+.admin-wrapper.theme-dark .sidebar-btn.active { border-left-color: #5fd0c4; background: #13202c; color: #fff; }
+.admin-wrapper.theme-dark .admin-main { background: #06080b; }
+.admin-wrapper.theme-dark .admin-page-header { border-bottom-color: #1a232e; }
+.admin-wrapper.theme-dark .admin-page-header h2,
+.admin-wrapper.theme-dark .insight-panel-heading h3,
+.admin-wrapper.theme-dark .system-state-card > strong,
+.admin-wrapper.theme-dark .insight-metric > strong,
+.admin-wrapper.theme-dark .credibility-stats strong,
+.admin-wrapper.theme-dark .top-product-row strong,
+.admin-wrapper.theme-dark .flow-node strong,
+.admin-wrapper.theme-dark .log-taxonomy li b,
+.admin-wrapper.theme-dark .info-value,
+.admin-wrapper.theme-dark .admin-preview-heading strong,
+.admin-wrapper.theme-dark h4 { color: #edf4fa; }
+.admin-wrapper.theme-dark .subtitle,
+.admin-wrapper.theme-dark .insight-panel-heading p,
+.admin-wrapper.theme-dark .system-state-card > span,
+.admin-wrapper.theme-dark .insight-metric > span,
+.admin-wrapper.theme-dark .insight-metric > small,
+.admin-wrapper.theme-dark .info-label,
+.admin-wrapper.theme-dark .system-live-controls { color: #8da0b2; }
+.admin-wrapper.theme-dark .insight-panel,
+.admin-wrapper.theme-dark .system-panel,
+.admin-wrapper.theme-dark .system-state-card,
+.admin-wrapper.theme-dark .insight-metric,
+.admin-wrapper.theme-dark .page-form.card,
+.admin-wrapper.theme-dark .settings-card,
+.admin-wrapper.theme-dark .table-wrap,
+.admin-wrapper.theme-dark .admin-product-preview {
+  background: #0d1218;
+  border-color: #1c2632;
+  box-shadow: none;
+}
+.admin-wrapper.theme-dark .terminal-panel { background: #05080c; border-color: #1b2a38; }
+.admin-wrapper.theme-dark .terminal-heading,
+.admin-wrapper.theme-dark .terminal-toolbar { border-bottom-color: #182532; }
+.admin-wrapper.theme-dark .flow-node,
+.admin-wrapper.theme-dark .credibility-stats div,
+.admin-wrapper.theme-dark .moderation-card {
+  background: #111821;
+  border-color: #1f2b38;
+}
+.admin-wrapper.theme-dark .credibility-panel { background: #0d1218; }
+.admin-wrapper.theme-dark .admin-refresh-button {
+  background: #121922;
+  border-color: #243242;
+  color: #cfe0ed;
+}
+.admin-wrapper.theme-dark .admin-refresh-button:hover { background: #192330; border-color: #4aa8b8; }
+.admin-wrapper.theme-dark input,
+.admin-wrapper.theme-dark select,
+.admin-wrapper.theme-dark textarea {
+  background: #080b0f;
+  border-color: #23303f;
+  color: #e6eff6;
+}
+.admin-wrapper.theme-dark table th { background: #101720; color: #9fb2c2; border-bottom-color: #1e2a37; }
+.admin-wrapper.theme-dark table td { color: #d6e2ec; border-bottom-color: #161f29; }
+.admin-wrapper.theme-dark .order-code { background: #151e29; color: #9bc7d4; }
+.admin-wrapper.theme-dark .btn-primary {
+  background: #12362a;
+  border-color: #1f5c47;
+  color: #84e6bf;
+}
+.admin-wrapper.theme-dark .btn-primary:hover { background: #164435; }
+.admin-wrapper.theme-dark .event-bar-track { background: #17212c; }
+
+/* ── Banner iklan (admin) ─────────────────────────────── */
+.banner-admin-form { display: grid; gap: 12px; max-width: 520px; margin-bottom: 18px; }
+.banner-admin-thumb { width: 120px; height: 38px; object-fit: cover; border-radius: 5px; border: 1px solid #ddd; display: block; background: #eee; }

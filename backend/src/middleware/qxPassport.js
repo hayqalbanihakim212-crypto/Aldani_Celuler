@@ -26,6 +26,10 @@ const siteKey = process.env.QX_SITE_KEY || "";
 const publicKeyB64 = process.env.QX_PINNED_PUBLIC_KEY_B64 || "";
 const expectedOrigin = process.env.QX_EXPECTED_ORIGIN || "";
 const buyerIdentitySecret = process.env.QX_IDENTITY_HMAC_SECRET || "";
+const requiredChecks = (process.env.QX_REQUIRED_CHECKS || "waf,bot_challenge")
+  .split(",")
+  .map((item) => item.trim())
+  .filter(Boolean);
 let passportPublicKey = null;
 let configurationError = "";
 
@@ -85,7 +89,8 @@ function createQxCaptchaGuard(expectedPath, actionLabel) {
     const header = JSON.parse(Buffer.from(head, "base64url").toString("utf8"));
     const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
     const now = Math.floor(Date.now() / 1000);
-    const requiredChecks = ["waf", "bot_challenge", "2fa_verified"];
+    const hasValidSub = claims.sub === null || claims.sub === undefined ||
+      (typeof claims.sub === "string" && /^[a-zA-Z0-9._@-]{1,64}$/.test(claims.sub));
     if (header?.alg !== "EdDSA" || header?.typ !== "JWT" ||
         claims?.iss !== "qx-gatekeeper" || claims.aud !== siteKey ||
         claims.org !== expectedOrigin || claims.pth !== expectedPath ||
@@ -94,8 +99,7 @@ function createQxCaptchaGuard(expectedPath, actionLabel) {
         !Number.isSafeInteger(claims.exp) || claims.exp <= now || claims.nbf > now + 5 ||
         claims.iat > now + 5 || claims.exp - claims.iat > 60 || claims.exp <= claims.iat ||
         !isBase64Url(claims.jti) || claims.jti.length > 64 || !Array.isArray(claims.chk) ||
-        !requiredChecks.every((check) => claims.chk.includes(check)) ||
-        typeof claims.sub !== "string" || !/^[a-zA-Z0-9._@-]{1,64}$/.test(claims.sub)) {
+        !requiredChecks.every((check) => claims.chk.includes(check)) || !hasValidSub) {
       securityEvent(req, "warn", "qx_passport_rejected", "Security passport claims rejected");
       return rejectPassport(res);
     }
@@ -110,8 +114,11 @@ function createQxCaptchaGuard(expectedPath, actionLabel) {
     }
     SPENT_PASSPORTS.set(replayId, claims.exp);
     req.qxSecurity = claims;
+    const identitySubject = typeof claims.sub === "string" && claims.sub
+      ? claims.sub.toLowerCase()
+      : `anon:${claims.jti}`;
     req.qxBuyerIdentityHash = crypto.createHmac("sha256", buyerIdentitySecret)
-      .update(`${claims.aud}:${claims.sub.toLowerCase()}`).digest("hex");
+      .update(`${claims.aud}:${identitySubject}`).digest("hex");
     securityEvent(req, "success", "qx_captcha_passed", `qX checks and CAPTCHA verified for ${actionLabel}`);
     return next();
   } catch {

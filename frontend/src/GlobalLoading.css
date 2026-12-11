@@ -9,6 +9,6 @@
 .app-fatal-error img { width: 70px; height: 70px; padding: 3px; border: 1px solid #e3edf4; border-radius: 17px; background: #fff; object-fit: contain; }
 .app-fatal-error h1 { font: 800 22px "Manrope", sans-serif; }
 .app-fatal-error p { max-width: 380px; color: #718696; font-size: 12px; line-height: 1.5; }
-.app-fatal-error button { padding: 10px 16px; border: 0; border-radius: 999px; background: #278ca1; color: white; font-weight: 700; cursor: pointer; }
+.app-fatal-error button { padding: 10px 16px; border: 0; border-radius: 999px; background: #278ca1; color: #fff; font-weight: 700; cursor: pointer; }
 @keyframes brand-loader-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .brand-loader-ring { animation-duration: 2s; } }

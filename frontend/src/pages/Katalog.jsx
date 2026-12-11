@@ -3,12 +3,32 @@ import ProductCard from "../components/ProductCard";
 import WhatsAppIcon from "../components/WhatsAppIcon";
 import { STORE, whatsappUrl } from "../config/store";
 import TrustSection from "../components/TrustSection";
+import BannerSlider from "../components/BannerSlider";
+import HeroPhones from "../components/HeroPhones";
 import "../TrustSection.css";
+
+const rupiah = (value) => `Rp${Number(value).toLocaleString("id-ID")}`;
+
+// Ringkasan harga hasil terjemahan kueri, mis. "≤ Rp3.000.000" atau "Rp1.600.000 – Rp2.400.000".
+function describePriceRange(info) {
+  if (!info) return "";
+  const { min_price: min, max_price: max, approximate } = info;
+  if (min == null && max == null) return "";
+  const range = min != null && max != null ? `${rupiah(min)} – ${rupiah(max)}`
+    : max != null ? `maks. ${rupiah(max)}` : `min. ${rupiah(min)}`;
+  return approximate ? `sekitar ${range}` : range;
+}
 
 const priceFilters = [
   { id: "under-500", label: "Di bawah Rp500rb" },
   { id: "under-1m", label: "Di bawah Rp1 juta" },
   { id: "over-1m", label: "Di atas Rp1 juta" },
+];
+
+// Dua kelompok kategori sesuai sketsa: Handphone (Android, iPhone) dan Others (sparepart & lainnya).
+const categoryGroups = [
+  { label: "Handphone", items: [{ id: "Android", label: "Android" }, { id: "iPhone", label: "iPhone" }] },
+  { label: "Others", items: [{ id: "others", label: "Sparepart & Aksesori" }] },
 ];
 
 function SkeletonCard() {
@@ -23,7 +43,7 @@ function SkeletonCard() {
   );
 }
 
-export default function Katalog({ products, loading, loadError, onRefresh, onLoadMore, filterPrice, onFilterPriceChange, loadingMore, hasMore, totalProducts }) {
+export default function Katalog({ products, loading, loadError, onRefresh, onLoadMore, filterPrice, onFilterPriceChange, category = "all", onCategoryChange = () => {}, search = "", onClearSearch = () => {}, loadingMore, hasMore, totalProducts, interpreted = null }) {
   const loadMoreRef = useRef(null);
   const secondProducts = useMemo(
     () => products.filter((product) => product.status_legal === "Second"),
@@ -55,13 +75,13 @@ export default function Katalog({ products, loading, loadError, onRefresh, onLoa
         <div className="hero-art" aria-label="Ilustrasi HP second pilihan">
           <span className="art-orbit" aria-hidden="true" />
           <span className="art-accent" aria-hidden="true" />
-          <div className="hero-phone phone-cyan" aria-hidden="true"><i /></div>
-          <div className="hero-phone phone-blue" aria-hidden="true"><i /></div>
-          <div className="hero-phone phone-navy" aria-hidden="true"><i /></div>
+          <HeroPhones />
           <div className="art-caption"><b>HP SECOND</b><span>MEDAN STORE</span></div>
           <span className="art-plus" aria-hidden="true">+</span>
         </div>
       </section>
+
+      <BannerSlider />
 
       <section className="catalog-section" id="produk">
         <div className="section-heading">
@@ -69,6 +89,33 @@ export default function Katalog({ products, loading, loadError, onRefresh, onLoa
           <button className="refresh-link" onClick={onRefresh} disabled={loading}>
             {loading ? "Memuat…" : "Perbarui"}
           </button>
+        </div>
+
+        <div className="category-bar" role="group" aria-label="Kategori produk">
+          <button
+            type="button"
+            className={`category-chip category-all${category === "all" ? " active" : ""}`}
+            onClick={() => onCategoryChange("all")}
+            aria-pressed={category === "all"}
+          >
+            Semua
+          </button>
+          {categoryGroups.map((group) => (
+            <div className="category-group" key={group.label}>
+              <span className="category-group-label">{group.label}</span>
+              {group.items.map((item) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  className={`category-chip${category === item.id ? " active" : ""}`}
+                  onClick={() => onCategoryChange(category === item.id ? "all" : item.id)}
+                  aria-pressed={category === item.id}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          ))}
         </div>
 
         <div className="price-filters" role="group" aria-label="Filter harga">
@@ -84,6 +131,17 @@ export default function Katalog({ products, loading, loadError, onRefresh, onLoa
             </button>
           ))}
         </div>
+
+        {search && (
+          <div className="active-filter-row">
+            <span>
+              Pencarian: “{search}”
+              {describePriceRange(interpreted) && ` · Harga ${describePriceRange(interpreted)}`}
+              {interpreted?.category && ` · ${interpreted.category}`}
+            </span>
+            <button onClick={onClearSearch}>Hapus pencarian</button>
+          </div>
+        )}
 
         {filterPrice !== "all" && (
           <div className="active-filter-row">
@@ -143,8 +201,10 @@ export default function Katalog({ products, loading, loadError, onRefresh, onLoa
         ) : (
           <div className="catalog-empty">
             <span className="empty-symbol">⌕</span>
-            <h3>HP second segera hadir.</h3>
-            <p>Tanyakan stok dan harga langsung ke ALDANICELLULER.</p>
+            <h3>{search || category !== "all" || filterPrice !== "all" ? "Produk tidak ditemukan." : "HP second segera hadir."}</h3>
+            <p>{search || category !== "all" || filterPrice !== "all"
+              ? "Coba kata kunci atau filter lain, atau tanyakan stok langsung ke ALDANICELLULER."
+              : "Tanyakan stok dan harga langsung ke ALDANICELLULER."}</p>
             <a className="button-primary" href={whatsappUrl()} target="_blank" rel="noreferrer">
               <WhatsAppIcon /> Tanya via WhatsApp
             </a>
@@ -172,10 +232,6 @@ export default function Katalog({ products, loading, loadError, onRefresh, onLoa
             <span className="contact-icon" aria-hidden="true">@</span>
             <span className="contact-copy"><strong>Email</strong><small>{STORE.email} · Segera hadir</small></span>
           </button>
-          <a className="contact-button" href={`tel:${STORE.issuePhone}`}>
-            <span className="contact-icon" aria-hidden="true">!</span>
-            <span className="contact-copy"><strong>Laporkan masalah</strong><small>{STORE.issuePhone}</small></span>
-          </a>
         </div>
         <small className="footer-copyright">Medan Store · © {new Date().getFullYear()}</small>
       </footer>

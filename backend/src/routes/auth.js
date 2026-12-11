@@ -1,15 +1,38 @@
 const express = require("express");
+const rateLimit = require("express-rate-limit");
 const router = express.Router();
-const { login, me, changePassword } = require("../controllers/authController");
+const {
+  login,
+  refreshSession,
+  logout,
+  me,
+  changePassword,
+} = require("../controllers/authController");
+const {
+  registerOptions,
+  registerVerify,
+  loginOptions,
+  loginVerify,
+} = require("../controllers/webauthnController");
 const { requireAuth } = require("../middleware/auth");
 
-// POST /api/auth/login
+const passwordChangeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { success: false, message: "Terlalu banyak percobaan ubah password. Coba lagi nanti." },
+});
+
 router.post("/login", login);
-
-// GET /api/auth/me  [protected]
+router.post("/refresh", refreshSession);
+router.post("/logout", logout);
 router.get("/me", requireAuth, me);
-
-// POST /api/auth/change-password  [protected]
-router.post("/change-password", requireAuth, changePassword);
+router.post("/me", requireAuth, me);
+router.post("/change-password", requireAuth, passwordChangeLimiter, changePassword);
+router.post("/webauthn/register/options", requireAuth, registerOptions);
+router.post("/webauthn/register/verify", requireAuth, registerVerify);
+router.post("/webauthn/login/options", loginOptions);
+router.post("/webauthn/login/verify", loginVerify);
 
 module.exports = router;

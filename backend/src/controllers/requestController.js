@@ -61,7 +61,7 @@ const createRequest = async (req, res) => {
       }
       const check = await pool.query(
         "SELECT id FROM products WHERE id = $1 AND type = ANY($2) AND status_legal = 'Second'",
-        [propId, ["Android", "iPhone", "Tablet", "Aksesori"]],
+        [propId, ["Android", "iPhone", "Tablet", "Aksesori", "Sparepart"]],
       );
       if (check.rowCount === 0) {
         return res.status(404).json({ success: false, message: "Produk yang dipilih tidak ditemukan." });

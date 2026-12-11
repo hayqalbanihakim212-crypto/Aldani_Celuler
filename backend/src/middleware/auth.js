@@ -1,6 +1,8 @@
 const jwt = require("jsonwebtoken");
 const pool = require("../config/db");
 const { logSystemEvent } = require("../utils/systemLog");
+const { getSessionToken } = require("../utils/cookieEngine");
+const { isJtiRevoked } = require("../utils/sessionStore");
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRY = process.env.JWT_EXPIRY || "8h";
@@ -11,20 +13,21 @@ if (typeof JWT_SECRET !== "string" || Buffer.byteLength(JWT_SECRET) < 32 || /^(.
 }
 
 /**
- * Middleware: wajib login
+ * Middleware: wajib login (mendukung cookie terenkripsi `aldani_session` & Bearer token)
  */
 const requireAuth = async (req, res, next) => {
-  const header = req.headers.authorization;
-  if (!header || !header.startsWith("Bearer ")) {
-    logSystemEvent({
-      category: "security", severity: "warn", eventType: "auth_missing_token",
-      message: "Protected API request did not include an access token",
-      requestId: req.requestId, metadata: { path: req.path, method: req.method },
-    });
-    return res.status(401).json({ success: false, message: "Akses ditolak: token tidak ada" });
+  const { token, source } = getSessionToken(req);
+  if (!token) {
+    if (req.originalUrl !== "/api/auth/me") {
+      logSystemEvent({
+        category: "security", severity: "warn", eventType: "auth_missing_token",
+        message: "Protected API request did not include a session cookie or access token",
+        requestId: req.requestId, metadata: { path: req.originalUrl, method: req.method },
+      });
+    }
+    return res.status(401).json({ success: false, message: "Akses ditolak: sesi tidak ditemukan" });
   }
 
-  const token = header.slice(7);
   let payload;
   try {
     payload = jwt.verify(token, JWT_SECRET, {
@@ -35,20 +38,21 @@ const requireAuth = async (req, res, next) => {
     logSystemEvent({
       category: "security", severity: "warn", eventType: "auth_invalid_token",
       message: "Protected API request used an invalid or expired token",
-      requestId: req.requestId, metadata: { path: req.path, method: req.method },
+      requestId: req.requestId, metadata: { path: req.path, method: req.method, source },
     });
     const msg =
       err.name === "TokenExpiredError"
         ? "Sesi telah berakhir, silakan login kembali"
-        : "Token tidak valid";
+        : "Sesi tidak valid";
     return res.status(401).json({ success: false, message: msg });
   }
 
-  if (!Number.isSafeInteger(payload.id) || payload.id < 1) {
-    return res.status(401).json({ success: false, message: "Token tidak valid" });
+  if (!Number.isSafeInteger(payload.id) || payload.id < 1 || await isJtiRevoked(payload.jti)) {
+    return res.status(401).json({ success: false, message: "Sesi tidak valid atau sudah dicabut" });
   }
+
   try {
-    const result = await pool.query(
+    const result = await pool.queryWithRetry(
       "SELECT id, username, role FROM users WHERE id = $1 AND is_active = TRUE",
       [payload.id],
     );
@@ -56,8 +60,10 @@ const requireAuth = async (req, res, next) => {
       return res.status(401).json({ success: false, message: "Sesi tidak lagi aktif. Silakan login kembali." });
     }
     req.user = result.rows[0];
+    req.authSource = source;
+    req.tokenPayload = payload;
     next();
-  } catch (error) {
+  } catch {
     logSystemEvent({
       category: "diagnostic", severity: "error", eventType: "auth_identity_lookup_failed",
       message: "Could not verify the active account for a protected API request",
@@ -68,7 +74,7 @@ const requireAuth = async (req, res, next) => {
 };
 
 /**
- * Middleware: wajib role tertentu
+ * Middleware: wajib role tertentu (RBAC)
  */
 const requireRole = (...roles) => (req, res, next) => {
   const isLegacySystemAdmin = req.user?.role === "admin" && roles.includes("system_admin");

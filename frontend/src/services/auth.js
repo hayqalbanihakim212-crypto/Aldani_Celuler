@@ -1,30 +1,24 @@
 /**
- * Auth state sederhana berbasis localStorage.
- * Tidak menyimpan data sensitif — hanya token + info user non-sensitif.
+ * Cache UI non-sensitif untuk profil admin.
+ * Token autentikasi disimpan aman di HttpOnly cookie oleh backend (`aldani_session`).
  */
-const KEY = "aldani_admin_token";
 const USER_KEY = "aldani_admin_user";
-// Kunci lama dari Agent_Properties; dibersihkan agar tidak tertinggal di browser admin.
-const LEGACY_KEYS = ["ap_admin_token", "ap_admin_user"];
+const LEGACY_KEYS = ["aldani_admin_token", "ap_admin_token", "ap_admin_user"];
 
 const safe = (fn, fallback = null) => {
   try {
     return fn();
   } catch {
-    // localStorage bisa diblokir (mode privat / kebijakan browser); anggap tidak ada sesi.
     return fallback;
   }
 };
 
-export const saveSession = (token, user) => {
+export const saveSession = (user) => {
   safe(() => {
-    localStorage.setItem(KEY, token);
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
     LEGACY_KEYS.forEach((key) => localStorage.removeItem(key));
   });
 };
-
-export const getToken = () => safe(() => localStorage.getItem(KEY) || null);
 
 export const getUser = () =>
   safe(() => {
@@ -34,10 +28,9 @@ export const getUser = () =>
 
 export const clearSession = () => {
   safe(() => {
-    localStorage.removeItem(KEY);
     localStorage.removeItem(USER_KEY);
     LEGACY_KEYS.forEach((key) => localStorage.removeItem(key));
   });
 };
 
-export const isLoggedIn = () => !!getToken();
+export const isLoggedIn = () => !!getUser();

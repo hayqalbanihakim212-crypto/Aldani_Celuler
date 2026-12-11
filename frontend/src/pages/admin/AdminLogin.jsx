@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { login as apiLogin } from "../../services/api";
+import { startAuthentication } from "@simplewebauthn/browser";
+import { login as apiLogin, passkeyLoginOptions, passkeyLoginVerify } from "../../services/api";
 import { saveSession } from "../../services/auth";
 
 export default function AdminLogin({ onLogin }) {
@@ -10,14 +11,38 @@ export default function AdminLogin({ onLogin }) {
   const handleChange = (e) =>
     setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
 
+  const handlePasskey = async () => {
+    setError("");
+    if (!form.username.trim()) {
+      setError("Isi username dulu, lalu gunakan passkey.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const opt = await passkeyLoginOptions(form.username.trim());
+      if (!opt.hasPasskey) {
+        setError("Akun ini belum punya passkey. Masuk dengan password, lalu daftarkan di Pengaturan.");
+        return;
+      }
+      const credential = await startAuthentication(opt.options);
+      const data = await passkeyLoginVerify(opt.challengeId, credential);
+      saveSession(data.user);
+      onLogin(data.user);
+    } catch (err) {
+      setError(err.message || "Passkey dibatalkan");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
     try {
       const data = await apiLogin(form.username, form.password);
-      saveSession(data.token, data.user);
-      onLogin(data.token, data.user);
+      saveSession(data.user);
+      onLogin(data.user);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -70,6 +95,9 @@ export default function AdminLogin({ onLogin }) {
 
           <button type="submit" className="btn-primary" disabled={loading}>
             {loading ? "Masuk..." : "Masuk ke Dashboard"}
+          </button>
+          <button type="button" className="btn-primary" disabled={loading} onClick={handlePasskey}>
+            Masuk dengan Passkey
           </button>
         </form>
 

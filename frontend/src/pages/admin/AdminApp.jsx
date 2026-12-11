@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import AdminLogin from "./AdminLogin";
 import AdminLayout from "./AdminLayout";
 import AdminProducts from "./AdminProducts";
+import AdminBanners from "./AdminBanners";
 import AdminSettings from "./AdminSettings";
 import AdminSystem from "./AdminSystem";
 import AdminMarketing from "./AdminMarketing";
@@ -9,41 +10,41 @@ import BrandLoader from "../../components/BrandLoader";
 import "../../App.css";
 import "../../Storefront.css";
 import "./AdminViews.css";
-import { getToken, getUser, clearSession, saveSession } from "../../services/auth";
-import { getMe } from "../../services/api";
+import { getUser, clearSession, saveSession } from "../../services/auth";
+import { getMe, logout as apiLogout } from "../../services/api";
 
 export default function AdminApp() {
-  const [token, setToken] = useState(getToken);
   const [user, setUser] = useState(getUser);
   const [tab, setTab] = useState(() => getUser()?.role === "marketing" ? "marketing" : "system");
-  const [verifying, setVerifying] = useState(!!getToken());
+  const [verifying, setVerifying] = useState(true);
 
-  // Verifikasi token saat pertama kali buka
+  // Verifikasi sesi HttpOnly cookie saat pertama kali buka
   useEffect(() => {
-    if (!token) { setVerifying(false); return; }
-    getMe(token)
+    getMe()
       .then((data) => {
         setUser(data.data);
-        saveSession(token, data.data);
+        saveSession(data.data);
         setTab(data.data.role === "marketing" ? "marketing" : "system");
       })
       .catch(() => {
         clearSession();
-        setToken(null);
         setUser(null);
       })
       .finally(() => setVerifying(false));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
-  const handleLogin = (t, u) => {
-    setToken(t);
+  const handleLogin = (u) => {
     setUser(u);
     setTab(u.role === "marketing" ? "marketing" : "system");
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await apiLogout();
+    } catch {
+      // Abaikan error jaringan saat keluar agar state lokal tetap bersih.
+    }
     clearSession();
-    setToken(null);
     setUser(null);
   };
 
@@ -51,7 +52,7 @@ export default function AdminApp() {
     return <BrandLoader message="Memeriksa sesi admin…" />;
   }
 
-  if (!token || !user) {
+  if (!user) {
     return <AdminLogin onLogin={handleLogin} />;
   }
 
@@ -69,11 +70,12 @@ export default function AdminApp() {
 
   const renderPage = () => {
     switch (tab) {
-      case "system": return <AdminSystem token={token} />;
-      case "marketing": return <AdminMarketing token={token} />;
-      case "products": return <AdminProducts token={token} />;
-      case "settings": return <AdminSettings token={token} user={user} onLogout={handleLogout} />;
-      default: return user.role === "marketing" ? <AdminMarketing token={token} /> : <AdminSystem token={token} />;
+      case "system": return <AdminSystem />;
+      case "marketing": return <AdminMarketing />;
+      case "products": return <AdminProducts />;
+      case "banners": return <AdminBanners />;
+      case "settings": return <AdminSettings user={user} onLogout={handleLogout} />;
+      default: return user.role === "marketing" ? <AdminMarketing /> : <AdminSystem />;
     }
   };
 

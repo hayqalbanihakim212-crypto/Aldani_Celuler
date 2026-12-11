@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { changePassword } from "../../services/api";
-import { clearSession } from "../../services/auth";
+import { startRegistration } from "@simplewebauthn/browser";
+import { changePassword, passkeyRegisterOptions, passkeyRegisterVerify } from "../../services/api";
 import FormGroup from "../../components/FormGroup";
 
-export default function AdminSettings({ token, user, onLogout }) {
+export default function AdminSettings({ user, onLogout }) {
   const [form, setForm] = useState({
     currentPassword: "",
     newPassword: "",
@@ -11,6 +11,19 @@ export default function AdminSettings({ token, user, onLogout }) {
   });
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState({ type: "", text: "" });
+  const [passkeyMsg, setPasskeyMsg] = useState("");
+
+  const registerPasskey = async () => {
+    setPasskeyMsg("");
+    try {
+      const opt = await passkeyRegisterOptions();
+      const credential = await startRegistration(opt.options);
+      await passkeyRegisterVerify(opt.challengeId, credential, "perangkat ini");
+      setPasskeyMsg("Passkey perangkat ini sudah terdaftar.");
+    } catch (err) {
+      setPasskeyMsg(err.message || "Pendaftaran passkey dibatalkan");
+    }
+  };
 
   const handleChange = (e) =>
     setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
@@ -22,19 +35,18 @@ export default function AdminSettings({ token, user, onLogout }) {
     if (form.newPassword !== form.confirmPassword) {
       return setMsg({ type: "error", text: "Password baru tidak cocok." });
     }
-    if (form.newPassword.length < 8) {
+    if (form.newPassword.length < 12) {
       return setMsg({ type: "error", text: "Password baru minimal 12 karakter." });
     }
 
     setLoading(true);
     try {
-      await changePassword(token, form.currentPassword, form.newPassword);
+      await changePassword(null, form.currentPassword, form.newPassword);
       setMsg({ type: "success", text: "Password berhasil diubah. Silakan login kembali." });
       setForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
       setTimeout(() => {
-        clearSession();
         onLogout();
-      }, 2000);
+      }, 1500);
     } catch (err) {
       setMsg({ type: "error", text: err.message });
     } finally {
@@ -65,6 +77,10 @@ export default function AdminSettings({ token, user, onLogout }) {
               <span className="info-label">Role</span>
               <span className="info-value">{user?.role}</span>
             </div>
+            <button type="button" className="btn-primary" onClick={registerPasskey} style={{ marginTop: 12 }}>
+              Daftarkan Passkey
+            </button>
+            {passkeyMsg && <p className="subtitle">{passkeyMsg}</p>}
           </div>
         </div>
 
