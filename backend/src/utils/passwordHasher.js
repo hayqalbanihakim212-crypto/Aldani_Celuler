@@ -1,7 +1,7 @@
 const argon2 = require("argon2");
 const bcrypt = require("bcryptjs");
 
-/** Argon2id: memory 19 MiB, 2 iterasi — cukup kuat untuk serverless tanpa timeout. */
+/** Argon2id: memory 19 MiB, 2 iterasi - cukup kuat untuk serverless tanpa timeout. */
 const ARGON_OPTIONS = {
   type: argon2.argon2id,
   memoryCost: 19456,

@@ -10,9 +10,9 @@ const FILTERS = [
 ];
 
 function formatWibTime(value) {
-  if (!value) return "—";
+  if (!value) return "-";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "-";
   return date.toLocaleTimeString("id-ID", {
     hour12: false,
     timeZone: "Asia/Jakarta",

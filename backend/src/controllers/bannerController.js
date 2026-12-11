@@ -20,7 +20,7 @@ const safeHttpsUrl = (value, { optional = false } = {}) => {
 
 const cleanTitle = (value) => (typeof value === "string" ? value.trim().slice(0, 120) : "");
 
-// GET /api/banners  [publik] — hanya banner aktif
+// GET /api/banners  [publik] - hanya banner aktif
 const getPublicBanners = async (_req, res) => {
   try {
     const result = await pool.queryWithRetry(
@@ -36,7 +36,7 @@ const getPublicBanners = async (_req, res) => {
   }
 };
 
-// POST /api/banners/admin/query  [admin] — semua banner
+// POST /api/banners/admin/query  [admin] - semua banner
 const getAllBanners = async (_req, res) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
   try {
@@ -82,7 +82,7 @@ const createBanner = async (req, res) => {
   }
 };
 
-// PATCH /api/banners/:id  [admin] — title, link_url, is_active, sort_order
+// PATCH /api/banners/:id  [admin] - title, link_url, is_active, sort_order
 const updateBanner = async (req, res) => {
   try {
     const id = Number.parseInt(req.params.id, 10);

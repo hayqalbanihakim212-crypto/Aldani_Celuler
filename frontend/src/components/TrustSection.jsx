@@ -63,7 +63,7 @@ export default function TrustSection() {
           <div className="trust-rating-stat">
             {loading ? <span>Memuat ulasan…</span> : data.count ? (
               <><strong>★ {Number(data.average_rating).toFixed(1)}</strong><small>{data.count} ulasan pembeli</small></>
-            ) : <><strong>—</strong><small>Belum ada ulasan tayang</small></>}
+            ) : <><strong>-</strong><small>Belum ada ulasan tayang</small></>}
           </div>
         </div>
       </div>

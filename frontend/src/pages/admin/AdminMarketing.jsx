@@ -124,7 +124,7 @@ export default function AdminMarketing({ token }) {
         </section>
         <section className="insight-panel credibility-panel">
           <div className="insight-panel-heading"><div><h3>Kredibilitas pasar</h3><p>Data transaksi dan ulasan yang lolos pemeriksaan</p></div></div>
-          <div className="credibility-score"><strong>{trust.approved_count ? Number(trust.average_rating).toFixed(1) : "—"}</strong><span>/ 5</span></div>
+          <div className="credibility-score"><strong>{trust.approved_count ? Number(trust.average_rating).toFixed(1) : "-"}</strong><span>/ 5</span></div>
           <div className="credibility-stats"><div><strong>{trust.approved_count || 0}</strong><span>ulasan disetujui</span></div><div><strong>{summary.completedOrders || 0}</strong><span>transaksi selesai</span></div><div><strong>{trust.pending_count || 0}</strong><span>menunggu moderasi</span></div></div>
           <p className="credibility-note">Tidak ada skor buatan. Rata-rata hanya dihitung dari ulasan pesanan selesai yang disetujui.</p>
         </section>

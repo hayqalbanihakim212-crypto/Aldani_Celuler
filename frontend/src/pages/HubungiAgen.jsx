@@ -137,7 +137,7 @@ export default function HubungiAgen({ properties = [], prefillProperty = null })
               <option value="">-- Tidak spesifik --</option>
               {properties.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.title} — {p.location}
+                  {p.title} - {p.location}
                 </option>
               ))}
             </select>

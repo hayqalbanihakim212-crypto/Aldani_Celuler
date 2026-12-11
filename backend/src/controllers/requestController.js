@@ -5,7 +5,7 @@ const clean = (val) =>
 
 const STATUS_VALID = ["baru", "diproses", "selesai", "ditolak"];
 
-// POST /api/requests  — publik, klien mengajukan request
+// POST /api/requests  - publik, klien mengajukan request
 const createRequest = async (req, res) => {
   try {
     const body = req.body;

@@ -1,4 +1,4 @@
-# qX Security Gatekeeper — backend kosong, multi-tenant, untuk frontend pihak ketiga
+# qX Security Gatekeeper - backend kosong, multi-tenant, untuk frontend pihak ketiga
 
 **Tujuan:** menyediakan preflight inspection + bot friction + verifikasi kode keamanan yang telah diprovisikan oleh pihak tepercaya, kemudian menerbitkan **Security Passport Ed25519** untuk diverifikasi *server-side* oleh backend milik klien. Tidak ada data pengguna, tenant, kode keamanan, akun demo, atau kunci rahasia dalam distribusi ini.
 

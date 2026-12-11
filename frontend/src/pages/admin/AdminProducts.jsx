@@ -360,7 +360,7 @@ function ProductsTable({ products, onEdit, onDelete }) {
                       }}
                     />
                   ) : (
-                    <div className="table-thumb-empty">—</div>
+                    <div className="table-thumb-empty">-</div>
                   )}
                 </td>
                 <td>

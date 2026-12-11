@@ -61,7 +61,7 @@ const PREFIX_MAX = /(?:^|[^a-z])(?:di\s*bawah|bawah|under|below|maks(?:imal|imum
 const PREFIX_MIN = /(?:^|[^a-z])(?:di\s*atas|atas|over|above|min(?:imal|imum)?|lebih\s+dari|mulai(?:\s+dari)?)\s*(?:harga\s*)?(?:rp\.?\s*)?$/;
 const SUFFIX_MAX = /^\s*(?:ke\s*bawah|kebawah|maks(?:imal)?|max|ke\s*bawahnya)(?![a-z])/;
 const SUFFIX_MIN = /^\s*(?:ke\s*atas|keatas|min(?:imal)?|ke\s*atasnya)(?![a-z])/;
-const RANGE_CONNECTOR = /^\s*(?:-|–|—|sampai\s+dengan|sampai|hingga|s\/d|sd|to|dan)\s*$/;
+const RANGE_CONNECTOR = /^\s*(?:-|–|sampai\s+dengan|sampai|hingga|s\/d|sd|to|dan)\s*$/;
 
 // angka (+ satuan opsional). Lookbehind/lookahead mencegah mengambil bagian dari token seperti "c55" atau "128gb".
 const NUM_RE = /(?<![a-z0-9.,])(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)(?:\s*(juta|jt|ribu|rb|k)(\s*an)?)?(?![a-z0-9])/g;
@@ -89,7 +89,7 @@ function normalize(raw) {
       (_, word) => `${SMALL_NUMBER_WORDS[word]} `);
 
   // whitelist: huruf, angka, spasi, dan . , - + / (penting untuk "note 12 pro+", "3.000.000", "2-3 jt")
-  text = text.replace(/[^\p{L}\p{N}\s.,\-+/–—]/gu, " ");
+  text = text.replace(/[^\p{L}\p{N}\s.,\-+/–]/gu, " ");
   return text.replace(/\s+/g, " ").trim();
 }
 

@@ -1,5 +1,5 @@
 /**
- * Cookie Engine — single responsibility: parse, set, clear, and verify
+ * Cookie Engine - single responsibility: parse, set, clear, and verify
  * session / refresh / CSRF cookies with sealed payloads.
  *
  * Security defaults:

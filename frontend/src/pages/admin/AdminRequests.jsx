@@ -192,7 +192,7 @@ function RequestRow({ req, onStatusChange, onDelete, onOpenWa }) {
         <td>
           <span className="jenis-badge">{labelJenis(req.jenis_request)}</span>
         </td>
-        <td>{req.property_title || <span className="text-muted">—</span>}</td>
+        <td>{req.property_title || <span className="text-muted">-</span>}</td>
         <td>
           <StatusBadge status={req.status} />
         </td>
@@ -326,7 +326,7 @@ export default function AdminRequests({ token }) {
           <h2>Permintaan Klien</h2>
           <p className="subtitle">
             {loading ? "Memuat..." : `${requests.length} permintaan`}
-            {counts.baru ? ` — ${counts.baru} baru` : ""}
+            {counts.baru ? ` - ${counts.baru} baru` : ""}
           </p>
         </div>
         <button className="btn-refresh" onClick={fetch} disabled={loading}>
