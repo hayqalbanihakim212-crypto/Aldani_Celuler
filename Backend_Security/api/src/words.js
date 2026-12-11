@@ -1,8 +1,11 @@
-// Daftar kata untuk tantangan putar huruf.
-// Catatan: "AKU GANTENG" (ada spasi) dari frontend lama dihapus karena spasi tidak bisa diputar.
+// Tantangan qX: huruf kapital yang memiliki kemiripan orientasi.
+// String tetap menjadi sumber challenge; pemeriksaan rotasi/taps di Rust Core
+// dan penerbitan Security Passport tidak diubah.
 export const WORDS = [
-  "MAGNUM", "KAMERA", "KOMPAS", "BINTANG", "KERTAS", "JENDELA",
-  "SEMANGAT", "KUNCI", "PINTAR", "MENTARI", "PELANGI", "SAHABAT",
-  "TANGGUH", "BERANI", "CEMERLANG", "NUSANTARA", "INDONESIA", "KEBERSAMAAN",
-  "KREATIF", "INOVATIF", "TUMANGGOR", "PASARIBU",
+  "NSZHXIOE", "SHINZOXT", "XONSHZIE", "ZHXONISE",
+  "INXSHOZE", "OHZNSXIE", "SXHINZOE", "NZOXHISE",
+  "HISZONXE", "EXONSHZI", "ZINSXHOE", "OXHENZSI",
+  "SNXHZOIE", "HZOXINES", "IXSNHOZE", "ZESONXHI",
+  "NHSXZOIE", "OSXHINZE", "XHENZISO", "ZONXHISE",
+  "SHEZXINO", "NIXOSZHE", "HXZONESI", "OZINXHSE"
 ];

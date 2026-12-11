@@ -1,4 +1,4 @@
-# ALDANICELLULER · Medan Store
+# ALDANI CELLULER · Medan Store
 
 Website katalog HP second dengan slogan **“Smartphone Murah, Belanja Lebih Mudah.”** Pengunjung memilih rentang harga dan memesan lewat WhatsApp toko.
 

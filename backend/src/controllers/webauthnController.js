@@ -19,7 +19,7 @@ function rpID() {
 }
 
 function rpName() {
-  return process.env.WEBAUTHN_RP_NAME || "ALDANICELLULER";
+  return process.env.WEBAUTHN_RP_NAME || "ALDANI CELLULER";
 }
 
 function expectedOrigin() {

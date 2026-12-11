@@ -5,6 +5,7 @@ import { STORE, whatsappUrl } from "../config/store";
 import TrustSection from "../components/TrustSection";
 import BannerSlider from "../components/BannerSlider";
 import HeroPhones from "../components/HeroPhones";
+import BrandLoader from "../components/BrandLoader";
 import "../TrustSection.css";
 
 const rupiah = (value) => `Rp${Number(value).toLocaleString("id-ID")}`;
@@ -156,10 +157,7 @@ export default function Katalog({ products, loading, loadError, onRefresh, onLoa
 
         {loading ? (
           <>
-            <div className="store-loading" role="status" aria-live="polite">
-              <span className="loading-spinner" aria-hidden="true" />
-              <span><strong>{STORE.slogan}</strong><small>TOKO HP PILIHAN MEDAN</small></span>
-            </div>
+            <BrandLoader compact message="Memuat katalog HP pilihan…" />
             <div className="product-grid" aria-label="Memuat katalog">
               {Array.from({ length: 4 }, (_, index) => <SkeletonCard key={index} />)}
             </div>
@@ -185,10 +183,7 @@ export default function Katalog({ products, loading, loadError, onRefresh, onLoa
             {hasMore && !loadError && (
               <div className="lazy-load-status" ref={loadMoreRef} role="status" aria-live="polite">
                 {loadingMore ? (
-                  <>
-                    <span className="loading-spinner" aria-hidden="true" />
-                    <span><strong>{STORE.slogan}</strong><small>Memuat pilihan HP berikutnya…</small></span>
-                  </>
+                  <BrandLoader compact message="Memuat pilihan HP berikutnya…" />
                 ) : (
                   <>
                     <span className="lazy-load-hint">Gulir untuk memuat pilihan berikutnya</span>
@@ -203,8 +198,8 @@ export default function Katalog({ products, loading, loadError, onRefresh, onLoa
             <span className="empty-symbol">⌕</span>
             <h3>{search || category !== "all" || filterPrice !== "all" ? "Produk tidak ditemukan." : "HP second segera hadir."}</h3>
             <p>{search || category !== "all" || filterPrice !== "all"
-              ? "Coba kata kunci atau filter lain, atau tanyakan stok langsung ke ALDANICELLULER."
-              : "Tanyakan stok dan harga langsung ke ALDANICELLULER."}</p>
+              ? "Coba kata kunci atau filter lain, atau tanyakan stok langsung ke ALDANI CELLULER."
+              : "Tanyakan stok dan harga langsung ke ALDANI CELLULER."}</p>
             <a className="button-primary" href={whatsappUrl()} target="_blank" rel="noreferrer">
               <WhatsAppIcon /> Tanya via WhatsApp
             </a>
@@ -219,7 +214,7 @@ export default function Katalog({ products, loading, loadError, onRefresh, onLoa
           <strong>{STORE.name}</strong>
           <span>{STORE.subtitle}</span>
         </div>
-        <div className="footer-links" aria-label="Kontak ALDANICELLULER">
+        <div className="footer-links" aria-label="Kontak ALDANI CELLULER">
           <a className="contact-button contact-whatsapp" href={whatsappUrl()} target="_blank" rel="noreferrer">
             <span className="contact-icon"><WhatsAppIcon /></span>
             <span className="contact-copy"><strong>WhatsApp</strong><small>{STORE.whatsappDisplay}</small></span>

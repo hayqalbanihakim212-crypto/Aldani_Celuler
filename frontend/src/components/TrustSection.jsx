@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AnimatedCounter from "./AnimatedCounter";
 import { getPublicReviews, submitBuyerReview } from "../services/api";
 
 const emptyForm = { orderCode: "", displayName: "", rating: "5", reviewText: "", consentPublish: false };
@@ -55,9 +56,15 @@ export default function TrustSection() {
           <p>Ulasan berasal dari pesanan selesai dan ditampilkan setelah disetujui.</p>
         </div>
         <div className="trust-summary" aria-live="polite">
-          {loading ? <span>Memuat ulasan…</span> : data.count ? (
-            <><strong>★ {Number(data.average_rating).toFixed(1)}</strong><small>{data.count} ulasan pembeli</small></>
-          ) : <><strong>—</strong><small>Belum ada ulasan tayang</small></>}
+          <div className="trust-purchase-stat">
+            <strong><AnimatedCounter value={data.purchase_stats?.confirmed_purchases || 0} /></strong>
+            <small>Pembelian terkonfirmasi</small>
+          </div>
+          <div className="trust-rating-stat">
+            {loading ? <span>Memuat ulasan…</span> : data.count ? (
+              <><strong>★ {Number(data.average_rating).toFixed(1)}</strong><small>{data.count} ulasan pembeli</small></>
+            ) : <><strong>—</strong><small>Belum ada ulasan tayang</small></>}
+          </div>
         </div>
       </div>
 

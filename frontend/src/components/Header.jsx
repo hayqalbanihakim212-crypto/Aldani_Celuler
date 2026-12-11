@@ -9,7 +9,7 @@ export default function Header({ search = "", onSearchChange = () => {} }) {
 
   return (
     <header className="store-header">
-      <a className="store-brand" href="#beranda" aria-label="ALDANICELLULER beranda">
+      <a className="store-brand" href="#beranda" aria-label="ALDANI CELLULER beranda">
         <img className="brand-logo" src="/brand-logo.png" alt="" />
         <span className="brand-copy">
           <strong>{STORE.name}</strong>

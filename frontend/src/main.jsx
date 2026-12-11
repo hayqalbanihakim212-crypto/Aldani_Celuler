@@ -9,6 +9,7 @@ import AppErrorBoundary from "./components/AppErrorBoundary.jsx";
 import "./GlobalLoading.css";
 
 const isAdmin = window.location.pathname.startsWith("/admin");
+if (isAdmin) document.body.classList.add("admin-bg");
 const root = createRoot(document.getElementById("root"));
 
 root.render(<StrictMode><BrandLoader message={isAdmin ? "Memeriksa akses admin…" : "Menyiapkan katalog…"} /></StrictMode>);

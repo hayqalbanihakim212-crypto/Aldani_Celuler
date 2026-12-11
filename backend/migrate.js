@@ -1,3 +1,4 @@
+require("node:dns").setDefaultResultOrder("ipv4first");
 require("dotenv").config();
 const { Pool } = require("pg");
 const bcrypt = require("bcryptjs");
@@ -131,6 +132,58 @@ const statements = [
   `CREATE INDEX IF NOT EXISTS idx_system_events_category_id ON system_events(category, id DESC);`,
   `CREATE INDEX IF NOT EXISTS idx_system_events_created ON system_events(created_at DESC);`,
 
+  `ALTER TABLE users ALTER COLUMN password TYPE TEXT;`,
+  `CREATE TABLE IF NOT EXISTS auth_sessions (
+     family_id TEXT PRIMARY KEY,
+     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     current_refresh_jti TEXT NOT NULL,
+     expires_at TIMESTAMPTZ NOT NULL,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+   );`,
+  `CREATE INDEX IF NOT EXISTS auth_sessions_user_idx ON auth_sessions (user_id);`,
+  `CREATE INDEX IF NOT EXISTS auth_sessions_expires_idx ON auth_sessions (expires_at);`,
+  `CREATE TABLE IF NOT EXISTS token_blacklist (
+     jti TEXT PRIMARY KEY,
+     user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+     reason TEXT NOT NULL DEFAULT 'revoked',
+     expires_at TIMESTAMPTZ NOT NULL,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+   );`,
+  `CREATE INDEX IF NOT EXISTS token_blacklist_expires_idx ON token_blacklist (expires_at);`,
+  `CREATE TABLE IF NOT EXISTS webauthn_credentials (
+     id TEXT PRIMARY KEY,
+     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     public_key BYTEA NOT NULL,
+     counter BIGINT NOT NULL DEFAULT 0,
+     transports TEXT[] NOT NULL DEFAULT '{}',
+     device_name TEXT,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+     last_used_at TIMESTAMPTZ
+   );`,
+  `CREATE INDEX IF NOT EXISTS webauthn_credentials_user_idx ON webauthn_credentials (user_id);`,
+  `CREATE TABLE IF NOT EXISTS webauthn_challenges (
+     id TEXT PRIMARY KEY,
+     user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+     username TEXT,
+     challenge TEXT NOT NULL,
+     kind TEXT NOT NULL CHECK (kind IN ('register', 'login')),
+     expires_at TIMESTAMPTZ NOT NULL
+   );`,
+  `CREATE INDEX IF NOT EXISTS webauthn_challenges_expires_idx ON webauthn_challenges (expires_at);`,
+
+  // Banner iklan storefront (dikelola dari panel Admin Sistem).
+  `CREATE TABLE IF NOT EXISTS banners (
+     id         SERIAL PRIMARY KEY,
+     title      VARCHAR(120) NOT NULL DEFAULT '',
+     image_url  TEXT NOT NULL,
+     link_url   TEXT NOT NULL DEFAULT '',
+     sort_order INTEGER NOT NULL DEFAULT 0,
+     is_active  BOOLEAN NOT NULL DEFAULT TRUE,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+   );`,
+  `CREATE INDEX IF NOT EXISTS idx_banners_active_order ON banners(is_active, sort_order, id);`,
+
   // Keep older consumers working while the app uses `products` everywhere.
   `CREATE OR REPLACE VIEW properties AS
      SELECT id, title, price, type, status_legal, location, description,
@@ -149,10 +202,10 @@ async function seedUsers(client) {
     const username = process.env.ADMIN_USERNAME?.trim();
     const password = process.env.ADMIN_PASSWORD;
     if (!username || username.length > 100 || typeof password !== "string" ||
-        password.length < 12 || Buffer.byteLength(password, "utf8") > 72) {
+        password.length < 12 || password.length > 128) {
       throw new Error("Set ADMIN_USERNAME and ADMIN_PASSWORD (12+ characters, at most 72 bytes) before the first migration.");
     }
-    const hash = await bcrypt.hash(password, 12);
+    const hash = await hashPassword(password);
     await client.query(
       `INSERT INTO users (username, password, role, is_active) VALUES ($1, $2, 'system_admin', TRUE)`,
       [username, hash],
@@ -172,7 +225,7 @@ async function seedUsers(client) {
       [founderUsername],
     );
     if (existingFounder.rowCount === 0) {
-      const hash = await bcrypt.hash(founderPassword, 12);
+      const hash = await hashPassword(founderPassword);
       await client.query(
         `INSERT INTO users (username, password, role, is_active) VALUES ($1, $2, 'marketing', TRUE)`,
         [founderUsername, hash],
@@ -203,6 +256,11 @@ async function run() {
 }
 
 run().catch((error) => {
-  console.error("Migrasi gagal:", error.message + sslHint(error));
+  const parts = Array.isArray(error.errors) && error.errors.length ? error.errors : [error];
+  console.error("Migrasi gagal:", (error.message || "(tanpa pesan)") + sslHint(error));
+  for (const e of parts) {
+    console.error("  - kode:", e.code || "-", "| alamat:", e.address || "-", "| port:", e.port || "-", "|", e.message || "");
+  }
+  if (!process.env.DATABASE_URL) console.error("  DATABASE_URL kosong. Pastikan file backend/.env ada dan terbaca.");
   process.exitCode = 1;
 });

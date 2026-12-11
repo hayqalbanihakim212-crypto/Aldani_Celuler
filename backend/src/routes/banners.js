@@ -6,15 +6,15 @@ const {
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { sanitizeBody } = require("../middleware/validate");
 
-const systemAdmin = [requireAuth, requireRole("system_admin")];
+const promoEditors = [requireAuth, requireRole("system_admin", "marketing")];
 
 // Publik: banner aktif untuk storefront
 router.get("/", getPublicBanners);
 
-// Admin Sistem
-router.post("/admin/query", ...systemAdmin, getAllBanners);
-router.post("/", ...systemAdmin, sanitizeBody, createBanner);
-router.patch("/:id", ...systemAdmin, sanitizeBody, updateBanner);
-router.delete("/:id", ...systemAdmin, deleteBanner);
+// Admin Sistem & Pemasaran (Pendiri)
+router.post("/admin/query", ...promoEditors, getAllBanners);
+router.post("/", ...promoEditors, sanitizeBody, createBanner);
+router.patch("/:id", ...promoEditors, sanitizeBody, updateBanner);
+router.delete("/:id", ...promoEditors, deleteBanner);
 
 module.exports = router;

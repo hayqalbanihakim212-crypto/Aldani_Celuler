@@ -1,5 +1,5 @@
 export const STORE = {
-  name: "ALDANICELLULER",
+  name: "ALDANI CELLULER",
   subtitle: "Medan Store",
   slogan: "Smartphone Murah, Belanja Lebih Mudah.",
   whatsapp: "6283836490900",
@@ -9,7 +9,7 @@ export const STORE = {
   issuePhone: "0882019850691",
 };
 
-export const whatsappUrl = (message = "Halo ALDANICELLULER, saya ingin bertanya tentang produk.") =>
+export const whatsappUrl = (message = "Halo ALDANI CELLULER, saya ingin bertanya tentang produk.") =>
   `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(message)}`;
 
 export const formatRupiah = (amount) =>

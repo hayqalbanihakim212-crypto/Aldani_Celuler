@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { formatRupiah } from "../../config/store";
+import AnimatedCounter from "../../components/AnimatedCounter";
 import { getMarketingOverview, updateReviewStatus, updateSaleStatus } from "../../services/api";
 
 const ORDER_LABELS = {
@@ -110,9 +111,9 @@ export default function AdminMarketing({ token }) {
       {error && <div className="admin-inline-error" role="alert">{error}</div>}
 
       <section className="insight-metrics" aria-label="Ringkasan penjualan">
-        <Metric label="Minat pemesanan" value={summary.totalLeads || 0} note="Semua order dari website" tone="metric-blue" />
-        <Metric label="Terkonfirmasi" value={summary.convertedOrders || 0} note={`${summary.completedOrders || 0} transaksi selesai`} tone="metric-mint" />
-        <Metric label="Nilai penjualan" value={money(summary.confirmedRevenue)} note="Status dibayar atau selesai" tone="metric-gold" />
+        <Metric label="Minat pemesanan" value={<AnimatedCounter value={summary.totalLeads || 0} />} note="Semua order dari website" tone="metric-blue" />
+        <Metric label="Pembelian terkonfirmasi" value={<AnimatedCounter value={summary.convertedOrders || 0} />} note={`${summary.completedOrders || 0} transaksi selesai`} tone="metric-mint" />
+        <Metric label="Nilai penjualan" value={<AnimatedCounter value={Number(summary.confirmedRevenue) || 0} formatter={money} />} note="Status dibayar atau selesai" tone="metric-gold" />
         <Metric label="Konversi" value={`${Number(summary.conversionRate || 0).toFixed(1)}%`} note="Dari minat ke transaksi terkonfirmasi" tone="metric-lilac" />
       </section>
 

@@ -7,6 +7,8 @@ export default function AdminLogin({ onLogin }) {
   const [form, setForm] = useState({ username: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [capsOn, setCapsOn] = useState(false);
 
   const handleChange = (e) =>
     setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
@@ -50,59 +52,96 @@ export default function AdminLogin({ onLogin }) {
     }
   };
 
+  const brand = (
+    <a href="/" className="admin-login-brand">
+      <img src="/brand-logo.png" alt="" />
+      <span><strong>ALDANI CELLULER</strong><small>Medan Store</small></span>
+    </a>
+  );
+
   return (
     <div className="login-wrapper">
-      <div className="login-box card">
-        <div className="login-header">
-          <a href="/" className="admin-login-brand">
-            <img src="/brand-logo.png" alt="" />
-            <span><strong>ALDANICELLULER</strong><small>Medan Store</small></span>
-          </a>
-          <div className="admin-login-title">
-            <h2>Masuk ke Admin</h2>
-            <p>Kelola toko dengan aman</p>
+      <div className="login-shell">
+        <aside className="login-aside" aria-hidden="true">
+          {brand}
+          <div className="login-aside-copy">
+            <h1>Konsol Admin<br /><span>ALDANI CELLULER</span></h1>
+            <p>Pusat kendali katalog, banner, pemasaran, dan keamanan toko HP second pilihan Medan.</p>
           </div>
-        </div>
+          <ul className="login-aside-points">
+            <li>Sesi aman dengan cookie HttpOnly</li>
+            <li>Dukungan passkey (biometrik / kunci keamanan)</li>
+            <li>Setiap aktivitas admin tercatat</li>
+          </ul>
+        </aside>
 
-        <form onSubmit={handleSubmit} className="login-form">
-          <div className="form-group">
-            <label>Username</label>
-            <input
-              type="text"
-              name="username"
-              autoComplete="username"
-              required
-              value={form.username}
-              onChange={handleChange}
-              placeholder="Username admin"
-            />
+        <div className="login-box card">
+          <div className="login-header">
+            {brand}
+            <div className="admin-login-title">
+              <h2>Masuk ke Admin</h2>
+              <p>Khusus pengelola toko. Gunakan akun yang diberikan.</p>
+            </div>
           </div>
 
-          <div className="form-group">
-            <label>Password</label>
-            <input
-              type="password"
-              name="password"
-              autoComplete="current-password"
-              required
-              value={form.password}
-              onChange={handleChange}
-              placeholder="Password"
-            />
+          <form onSubmit={handleSubmit} className="login-form">
+            <div className="form-group">
+              <label htmlFor="admin-username">Username</label>
+              <input
+                id="admin-username"
+                type="text"
+                name="username"
+                autoComplete="username"
+                required
+                autoFocus
+                value={form.username}
+                onChange={handleChange}
+                placeholder="Username admin"
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="admin-password">Password</label>
+              <div className="password-field">
+                <input
+                  id="admin-password"
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  autoComplete="current-password"
+                  required
+                  value={form.password}
+                  onChange={handleChange}
+                  onKeyUp={(e) => setCapsOn(e.getModifierState?.("CapsLock") || false)}
+                  onBlur={() => setCapsOn(false)}
+                  placeholder="Password"
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? "Sembunyi" : "Lihat"}
+                </button>
+              </div>
+              {capsOn && <div className="login-caps" role="status">Caps Lock aktif</div>}
+            </div>
+
+            {error && <div className="alert-error" role="alert">{error}</div>}
+
+            <button type="submit" className="btn-primary" disabled={loading}>
+              {loading ? "Masuk..." : "Masuk ke Dashboard"}
+            </button>
+            <button type="button" className="btn-primary btn-passkey" disabled={loading} onClick={handlePasskey}>
+              Masuk dengan Passkey
+            </button>
+          </form>
+
+          <div className="login-footer">
+            <a href="/">← Kembali ke Katalog</a>
+            <small>© {new Date().getFullYear()} ALDANI CELLULER</small>
           </div>
-
-          {error && <div className="alert-error">{error}</div>}
-
-          <button type="submit" className="btn-primary" disabled={loading}>
-            {loading ? "Masuk..." : "Masuk ke Dashboard"}
-          </button>
-          <button type="button" className="btn-primary" disabled={loading} onClick={handlePasskey}>
-            Masuk dengan Passkey
-          </button>
-        </form>
-
-        <div className="login-footer">
-          <a href="/">Kembali ke Katalog</a>
         </div>
       </div>
     </div>

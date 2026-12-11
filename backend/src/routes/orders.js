@@ -47,7 +47,7 @@ router.post("/prepare", requireOrderCaptcha, async (req, res) => {
       product.owner ? `Garansi/kelengkapan: ${product.owner}` : "",
     ].filter(Boolean);
     const message = [
-      "Halo ALDANICELLULER, saya ingin memesan HP berikut:",
+      "Halo ALDANI CELLULER, saya ingin memesan HP berikut:",
       "",
       ...details,
       "",

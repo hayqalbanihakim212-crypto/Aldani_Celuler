@@ -52,9 +52,10 @@ if (siteKey && publicKeyB64 && expectedOrigin) {
   }
 }
 
-function createQxCaptchaGuard(expectedPath, actionLabel) {
+function createQxCaptchaGuard(expectedPath, actionLabel, { optional = false } = {}) {
   return function qxCaptchaGuard(req, res, next) {
   if (!passportPublicKey || configurationError) {
+    if (optional) return next();
     if (configurationError) console.error("[QX] Invalid order verifier configuration:", configurationError);
     securityEvent(req, "error", "qx_verifier_unavailable", "Order security verifier unavailable");
     return res.status(503).json({
@@ -130,5 +131,7 @@ function createQxCaptchaGuard(expectedPath, actionLabel) {
 
 const requireOrderCaptcha = createQxCaptchaGuard("/api/orders/prepare", "order");
 const requireReviewCaptcha = createQxCaptchaGuard("/api/reviews", "review");
+const requireLoginCaptcha = createQxCaptchaGuard("/api/auth/login", "login", { optional: true });
+const requirePasswordChangeCaptcha = createQxCaptchaGuard("/api/auth/change-password", "password_change", { optional: true });
 
-module.exports = { requireOrderCaptcha, requireReviewCaptcha };
+module.exports = { requireOrderCaptcha, requireReviewCaptcha, requireLoginCaptcha, requirePasswordChangeCaptcha };

@@ -155,7 +155,7 @@ export default function AdminSystem() {
             <p>Lapisan yang dilalui pemesanan dan data toko</p>
           </div>
         </div>
-        <div className="system-flow-diagram" role="img" aria-label="Alur pembeli ke qX Security, API ALDANICELLULER, PostgreSQL, dan WhatsApp">
+        <div className="system-flow-diagram" role="img" aria-label="Alur pembeli ke qX Security, API ALDANI CELLULER, PostgreSQL, dan WhatsApp">
           <FlowNode title="Pembeli" detail="Website" />
           <span className="flow-arrow">→</span>
           <FlowNode title="qX Gate" detail="WAF + CAPTCHA" status={overview?.qx} />

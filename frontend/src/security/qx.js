@@ -1,5 +1,9 @@
 let qxScriptPromise;
 
+export function isQxConfigured() {
+  return Boolean(import.meta.env.VITE_QX_GATE_URL && import.meta.env.VITE_QX_SITE_KEY);
+}
+
 export function ensureQxGuardLoaded() {
   if (qxScriptPromise) return qxScriptPromise;
 
@@ -31,7 +35,10 @@ export function ensureQxGuardLoaded() {
     script.src = new URL("/sdk/qx-guard.js", gateUrl).toString();
     script.async = true;
     script.setAttribute("data-site-key", siteKey);
-    script.setAttribute("data-protect", "/api/orders/prepare,/api/reviews");
+    script.setAttribute(
+      "data-protect",
+      "/api/orders/prepare,/api/reviews,/api/auth/login,/api/auth/change-password",
+    );
     script.onload = () => resolve();
     script.onerror = () => {
       qxScriptPromise = undefined;

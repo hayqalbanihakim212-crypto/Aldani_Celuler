@@ -15,6 +15,7 @@ const {
   loginVerify,
 } = require("../controllers/webauthnController");
 const { requireAuth } = require("../middleware/auth");
+const { requireLoginCaptcha, requirePasswordChangeCaptcha } = require("../middleware/qxPassport");
 
 const passwordChangeLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -24,12 +25,12 @@ const passwordChangeLimiter = rateLimit({
   message: { success: false, message: "Terlalu banyak percobaan ubah password. Coba lagi nanti." },
 });
 
-router.post("/login", login);
+router.post("/login", requireLoginCaptcha, login);
 router.post("/refresh", refreshSession);
 router.post("/logout", logout);
 router.get("/me", requireAuth, me);
 router.post("/me", requireAuth, me);
-router.post("/change-password", requireAuth, passwordChangeLimiter, changePassword);
+router.post("/change-password", requireAuth, passwordChangeLimiter, requirePasswordChangeCaptcha, changePassword);
 router.post("/webauthn/register/options", requireAuth, registerOptions);
 router.post("/webauthn/register/verify", requireAuth, registerVerify);
 router.post("/webauthn/login/options", loginOptions);

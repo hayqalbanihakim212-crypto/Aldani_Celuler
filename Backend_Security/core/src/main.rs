@@ -260,8 +260,26 @@ async fn healthz() -> &'static str {
     "ok"
 }
 
+fn load_dotenv() {
+    for path in [".env", "../.env"] {
+        if let Ok(content) = std::fs::read_to_string(path) {
+            for line in content.lines() {
+                let line = line.trim();
+                if line.is_empty() || line.starts_with("#") { continue; }
+                if let Some((k, v)) = line.split_once("=") {
+                    let key = k.trim();
+                    let val = v.trim().trim_matches('"').trim_matches('\'');
+                    if env::var_os(key).is_none() { env::set_var(key, val); }
+                }
+            }
+            break;
+        }
+    }
+}
+
 #[tokio::main]
 async fn main() {
+    load_dotenv();
     let pepper_text = env_required("QX_PEPPER_B64", 43);
     let pepper = STANDARD.decode(&pepper_text).unwrap_or_else(|_| {
         eprintln!("FATAL: QX_PEPPER_B64 must be standard base64 of 32 random bytes");

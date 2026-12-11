@@ -6,10 +6,14 @@ import AdminBanners from "./AdminBanners";
 import AdminSettings from "./AdminSettings";
 import AdminSystem from "./AdminSystem";
 import AdminMarketing from "./AdminMarketing";
+import AdminOrders from "./AdminOrders";
+import AdminReviews from "./AdminReviews";
 import BrandLoader from "../../components/BrandLoader";
 import "../../App.css";
 import "../../Storefront.css";
+import "../../Corporate.css";
 import "./AdminViews.css";
+import "./AdminCorporate.css";
 import { getUser, clearSession, saveSession } from "../../services/auth";
 import { getMe, logout as apiLogout } from "../../services/api";
 
@@ -18,7 +22,11 @@ export default function AdminApp() {
   const [tab, setTab] = useState(() => getUser()?.role === "marketing" ? "marketing" : "system");
   const [verifying, setVerifying] = useState(true);
 
-  // Verifikasi sesi HttpOnly cookie saat pertama kali buka
+  useEffect(() => {
+    document.body.classList.add("admin-bg");
+    return () => document.body.classList.remove("admin-bg");
+  }, []);
+
   useEffect(() => {
     getMe()
       .then((data) => {
@@ -68,14 +76,17 @@ export default function AdminApp() {
     );
   }
 
+  const isMarketing = user.role === "marketing";
   const renderPage = () => {
     switch (tab) {
-      case "system": return <AdminSystem />;
+      case "system": return isMarketing ? <AdminMarketing /> : <AdminSystem />;
       case "marketing": return <AdminMarketing />;
+      case "orders": return <AdminOrders />;
+      case "reviews": return <AdminReviews />;
       case "products": return <AdminProducts />;
       case "banners": return <AdminBanners />;
       case "settings": return <AdminSettings user={user} onLogout={handleLogout} />;
-      default: return user.role === "marketing" ? <AdminMarketing /> : <AdminSystem />;
+      default: return isMarketing ? <AdminMarketing /> : <AdminSystem />;
     }
   };
 

@@ -1,5 +1,5 @@
 /* =====================================================================
-   TEMA KORPORAT — ALDANICELLULER
+   TEMA KORPORAT — ALDANI CELLULER
    Background foto Kota Medan (seluruh halaman) + card burgundi bergaya
    korporat: sudut tegas, garis emas di sisi atas, bayangan lembut.
    Dimuat setelah Storefront.css dan hanya dipakai storefront publik.
@@ -175,4 +175,55 @@ body.store-bg::before {
 }
 @media (prefers-reduced-motion: reduce) {
   .storefront .banner-track { transition: none; }
+}
+
+/* ---------- Ringkasan kepercayaan & angka pembelian terkonfirmasi ---------- */
+.storefront .trust-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid rgba(240, 215, 154, .35);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, .28);
+  color: #fff;
+  text-align: left;
+}
+.storefront .trust-purchase-stat,
+.storefront .trust-rating-stat {
+  display: grid;
+  gap: 3px;
+}
+.storefront .trust-purchase-stat {
+  padding-right: 16px;
+  border-right: 1px solid rgba(255, 255, 255, .18);
+}
+.storefront .trust-purchase-stat strong {
+  color: #7fe0b8;
+  font: 800 22px/1.1 "Manrope", sans-serif;
+}
+.storefront .trust-rating-stat strong {
+  color: var(--corp-gold-soft);
+  font: 800 20px/1.1 "Manrope", sans-serif;
+}
+.storefront .trust-summary small,
+.storefront .trust-summary span {
+  color: var(--corp-text-soft);
+  font-size: 10px;
+}
+.storefront .contact-button:disabled {
+  background: rgba(58, 0, 15, .72);
+  border-color: rgba(255, 255, 255, .14);
+  color: var(--corp-text-soft);
+  opacity: .85;
+}
+.storefront .contact-button:disabled .contact-icon {
+  background: rgba(255, 255, 255, .1);
+  color: var(--corp-gold-soft);
+}
+@media (max-width: 520px) {
+  .storefront .trust-summary {
+    width: 100%;
+    justify-content: space-between;
+  }
 }

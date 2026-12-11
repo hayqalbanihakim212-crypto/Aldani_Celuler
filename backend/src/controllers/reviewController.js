@@ -7,21 +7,34 @@ function cleanText(value, max) {
 
 const getPublicReviews = async (_req, res) => {
   try {
-    const [reviews, summary] = await Promise.all([
-      pool.query(
+    const [reviews, summary, purchaseStats] = await Promise.all([
+      pool.queryWithRetry(
         `SELECT r.display_name, r.rating, r.review_text, o.product_title, r.created_at
          FROM customer_reviews r JOIN orders o ON o.id = r.order_id
          WHERE r.status = 'approved' AND r.consent_publish = TRUE AND o.status = 'completed'
          ORDER BY r.moderated_at DESC LIMIT 12`,
       ),
-      pool.query(
+      pool.queryWithRetry(
         `SELECT COUNT(*)::int AS count,
                 COALESCE(ROUND(AVG(rating), 1), 0)::float AS average_rating
          FROM customer_reviews r JOIN orders o ON o.id = r.order_id
          WHERE r.status = 'approved' AND r.consent_publish = TRUE AND o.status = 'completed'`,
       ),
+      pool.queryWithRetry(
+        `SELECT COUNT(*) FILTER (WHERE status IN ('paid', 'completed'))::int AS confirmed_purchases,
+                COUNT(*) FILTER (WHERE status = 'completed')::int AS completed_purchases,
+                COUNT(*)::int AS total_inquiries
+         FROM orders`,
+      ),
     ]);
-    res.json({ success: true, data: { reviews: reviews.rows, ...summary.rows[0] } });
+    res.json({
+      success: true,
+      data: {
+        reviews: reviews.rows,
+        ...summary.rows[0],
+        purchase_stats: purchaseStats.rows[0],
+      },
+    });
   } catch (error) {
     console.error("[REVIEWS] Public list:", error.message);
     res.status(500).json({ success: false, message: "Ulasan belum dapat dimuat." });

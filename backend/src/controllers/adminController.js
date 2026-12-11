@@ -180,15 +180,21 @@ const getMarketingOrders = async (req, res) => {
   const input = req.method === "POST" && req.body && typeof req.body === "object" ? req.body : req.query;
   const limit = Math.min(100, Math.max(1, Number.parseInt(input.limit, 10) || 40));
   const status = typeof input.status === "string" ? input.status.trim() : "";
+  const search = typeof input.search === "string" ? input.search.trim().slice(0, 80) : "";
+  const conditions = [];
   const values = [];
-  let where = "";
   if (status && status !== "all") {
     if (!Object.hasOwn(allowedTransitions, status)) {
       return res.status(400).json({ success: false, message: "Filter status pesanan tidak valid." });
     }
     values.push(status);
-    where = "WHERE status = $1";
+    conditions.push(`status = $${values.length}`);
   }
+  if (search) {
+    values.push(`%${search.replace(/[\%_]/g, "\$&")}%`);
+    conditions.push(`(order_code ILIKE $${values.length} ESCAPE '\\' OR product_title ILIKE $${values.length} ESCAPE '\\')`);
+  }
+  const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
   values.push(limit);
 
   try {

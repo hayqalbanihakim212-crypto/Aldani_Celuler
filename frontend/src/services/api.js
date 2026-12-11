@@ -1,4 +1,4 @@
-import { ensureQxGuardLoaded } from "../security/qx";
+import { ensureQxGuardLoaded, isQxConfigured } from "../security/qx";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "/api";
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -110,6 +110,7 @@ const apiFetch = async (path, options = {}) => {
 
 // ===== AUTH =====
 export const login = async (username, password) => {
+  if (isQxConfigured()) await ensureQxGuardLoaded();
   const res = await apiFetch("/auth/login", {
     method: "POST",
     body: JSON.stringify({ username, password }),
@@ -158,6 +159,7 @@ export const getMe = async () => {
 };
 
 export const changePassword = async (_token, currentPassword, newPassword) => {
+  if (isQxConfigured()) await ensureQxGuardLoaded();
   const res = await apiFetch("/auth/change-password", {
     method: "POST",
     body: JSON.stringify({ currentPassword, newPassword }),
@@ -297,5 +299,10 @@ export const updateBanner = async (id, data) => {
 
 export const deleteBanner = async (id) => {
   const res = await apiFetch(`/banners/${id}`, { method: "DELETE" });
+  return handleResponse(res);
+};
+
+export const getPendingReviews = async () => {
+  const res = await apiFetch("/admin/marketing/reviews/query", { method: "POST" });
   return handleResponse(res);
 };
