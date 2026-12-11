@@ -66,7 +66,6 @@ function seoPlugin(siteUrl, injectCsp, extraConnectOrigins = [], qxOrigins = [])
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
-    "frame-ancestors 'none'",
     "form-action 'self'",
     `script-src 'self'${qxSources ? ` ${qxSources}` : ""}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
@@ -168,7 +167,7 @@ export default defineConfig(({ mode, command }) => {
         if (/^https?:\/\//i.test(apiRaw)) {
           try { extraConnect.push(new URL(apiRaw).origin); } catch {}
         }
-        return seoPlugin(siteUrl, command === "build", extraConnect, qxOrigins);
+        return seoPlugin(siteUrl, command === "build" && !process.env.VERCEL, extraConnect, qxOrigins);
       })(),
     ],
     server: {
