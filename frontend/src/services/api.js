@@ -177,7 +177,7 @@ export const getProducts = async (filters = {}) => {
 };
 
 export const prepareProductOrder = async (productId) => {
-  await ensureQxGuardLoaded();
+  if (isQxConfigured()) await ensureQxGuardLoaded();
   const res = await apiFetch("/orders/prepare", {
     method: "POST",
     body: JSON.stringify({ productId }),
@@ -191,7 +191,7 @@ export const getPublicReviews = async () => {
 };
 
 export const submitBuyerReview = async (data) => {
-  await ensureQxGuardLoaded();
+  if (isQxConfigured()) await ensureQxGuardLoaded();
   const res = await apiFetch("/reviews", {
     method: "POST",
     body: JSON.stringify(data),

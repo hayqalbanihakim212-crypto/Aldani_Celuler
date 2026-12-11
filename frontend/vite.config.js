@@ -58,8 +58,9 @@ function resolveQxOrigin(rawValue) {
   return url.origin;
 }
 
-function seoPlugin(siteUrl, injectCsp, qxOrigins = []) {
+function seoPlugin(siteUrl, injectCsp, extraConnectOrigins = [], qxOrigins = []) {
   const qxSources = [...new Set(qxOrigins.filter(Boolean))].join(" ");
+  const connectExtra = [...new Set([...extraConnectOrigins, ...qxOrigins].filter(Boolean))].join(" ");
 
   const csp = [
     "default-src 'self'",
@@ -68,10 +69,10 @@ function seoPlugin(siteUrl, injectCsp, qxOrigins = []) {
     "frame-ancestors 'none'",
     "form-action 'self'",
     `script-src 'self'${qxSources ? ` ${qxSources}` : ""}`,
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "img-src 'self' data: blob: https://res.cloudinary.com",
-    "font-src 'self' data:",
-    `connect-src 'self' https://res.cloudinary.com https://api.cloudinary.com https://vitals.vercel-insights.com https://va.vercel-scripts.com${qxSources ? ` ${qxSources}` : ""}`,
+    "font-src 'self' data: https://fonts.gstatic.com",
+    `connect-src 'self' https://res.cloudinary.com https://api.cloudinary.com https://vitals.vercel-insights.com https://va.vercel-scripts.com${connectExtra ? ` ${connectExtra}` : ""}`,
     "upgrade-insecure-requests",
   ].join("; ");
 
@@ -161,7 +162,14 @@ export default defineConfig(({ mode, command }) => {
         },
       }),
       // Permit qX SDK loading and qX Gate API requests in the production CSP.
-      seoPlugin(siteUrl, command === "build", qxOrigins),
+      (() => {
+        const apiRaw = (env.VITE_API_URL || process.env.VITE_API_URL || "").trim();
+        const extraConnect = [];
+        if (/^https?:\/\//i.test(apiRaw)) {
+          try { extraConnect.push(new URL(apiRaw).origin); } catch {}
+        }
+        return seoPlugin(siteUrl, command === "build", extraConnect, qxOrigins);
+      })(),
     ],
     server: {
       proxy: {

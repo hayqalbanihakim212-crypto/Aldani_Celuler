@@ -55,7 +55,12 @@ if (siteKey && publicKeyB64 && expectedOrigin) {
 function createQxCaptchaGuard(expectedPath, actionLabel, { optional = false } = {}) {
   return function qxCaptchaGuard(req, res, next) {
   if (!passportPublicKey || configurationError) {
-    if (optional) return next();
+    if (optional || !siteKey || !publicKeyB64) {
+      const secret = buyerIdentitySecret || process.env.JWT_SECRET || "aldani-anon";
+      req.qxBuyerIdentityHash = crypto.createHmac("sha256", secret)
+        .update(`anon:${req.ip || "local"}`).digest("hex");
+      return next();
+    }
     if (configurationError) console.error("[QX] Invalid order verifier configuration:", configurationError);
     securityEvent(req, "error", "qx_verifier_unavailable", "Order security verifier unavailable");
     return res.status(503).json({
