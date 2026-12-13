@@ -1,0 +1,7 @@
+.partnership { margin: 24px 0; padding: 24px; background: #800020; color: #fff; border-top: 2px solid #f3e6cc; border-radius: 8px; }
+.partnership h2 { margin: 0 0 8px; color: #fbf5e9; }
+.partnership-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 8px; }
+.partnership-actions button { padding: 10px 18px; border: 1px solid #f3e6cc; border-radius: 6px; background: transparent; color: #fbf5e9; opacity: .55; cursor: not-allowed; }
+.partnership-admin { margin: 16px 0; }
+.wa-button { font: inherit; cursor: pointer; }
+.wa-button:disabled { cursor: wait; opacity: .7; }
