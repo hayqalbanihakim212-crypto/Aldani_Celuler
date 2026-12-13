@@ -7,6 +7,7 @@ import { Analytics } from "@vercel/analytics/react";
 import BrandLoader from "./components/BrandLoader.jsx";
 import AppErrorBoundary from "./components/AppErrorBoundary.jsx";
 import "./GlobalLoading.css";
+import { Analytics } from "@vercel/analytics/next";
 
 const isAdmin = window.location.pathname.startsWith("/admin");
 if (isAdmin) document.body.classList.add("admin-bg");
